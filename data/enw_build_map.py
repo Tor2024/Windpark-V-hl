@@ -7,6 +7,7 @@ OUT = r'C:\Users\1977\Downloads\ENW_07900_Route_Massnahmen.html'
 
 route = json.load(open(TMP + r'\enw_route_v1.json', encoding='utf-8'))
 zones = json.load(open(TMP + r'\enw_zones.json', encoding='utf-8'))
+corr = json.load(open(TMP + r'\enw_corr.json', encoding='utf-8'))
 
 # ---- parse measures and assign to zones by page ----
 rows = []
@@ -51,6 +52,7 @@ for z in zones:
         'actions': zone_actions[z['n']],
     })
 zones_js = json.dumps(ZJS, ensure_ascii=False)
+corr_js = json.dumps([{'lat': c['lat'], 'lon': c['lon'], 'n': c['n'], 'dist': c['dist_m']} for c in corr], ensure_ascii=False)
 
 geojson = json.dumps({'type': 'LineString', 'coordinates': route['geom']})
 km = str(round(route['distance_m']/1000, 1)).replace('.', ',')
@@ -71,6 +73,8 @@ html = f'''<!DOCTYPE html>
   .panel b{{font-size:14px}}
   .zone-icon{{background:#e65100;color:#fff;border:2px solid #fff;border-radius:50%;font:bold 12px/20px Segoe UI,Arial;
     text-align:center;width:24px;height:24px;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
+  .corr-icon{{background:#fbc02d;color:#fff;border:2px solid #fff;border-radius:50%;font:bold 10px/16px Segoe UI,Arial;
+    text-align:center;width:18px;height:18px;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
   .start-icon,.end-icon{{background:#1565c0;color:#fff;border:2px solid #fff;border-radius:50%;font:bold 11px/20px Segoe UI,Arial;
     text-align:center;width:22px;height:22px;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
   .panel-toggle{{display:none}}
@@ -88,6 +92,7 @@ html = f'''<!DOCTYPE html>
   A3 AS(42) Limburg-Nord → B49 → K448 → L3109 → L299 → B54 → A45 AS(24) Haiger/Burbach<br>
   Маршрут: <b>{km} км</b> (~{mins} мин, по документу 55 км)<br>
   🟠 1–15: зоны мероприятий — в каждой всплывашке все действия по знакам<br>
+  ⚠ 1–{len(corr)}: возможные помехи — знаки у примыканий (OSM, вне зон документа)<br>
   🔵 A — старт (A3 AS42), B — финиш (A45 AS24)<br>
   Альтернативных маршрутов в документе НЕТ (проверено по всему тексту, разд. 3)<br>
   <span style="color:#666">Источник: SETREO ENW 07900_1 VS 8 (20.05.2026), OSM</span>
@@ -96,6 +101,7 @@ html = f'''<!DOCTYPE html>
 <script>
 const route = {geojson};
 const zones = {zones_js};
+const corr = {corr_js};
 const routePts = route.coordinates.map(c => [c[1], c[0]]);
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(routePts).pad(0.03));
@@ -112,6 +118,17 @@ zones.forEach(z => {{
     icon: L.divIcon({{className:'', html:'<div class="zone-icon">'+z.n+'</div>', iconSize:[24,24], iconAnchor:[12,12]}})
   }}).addTo(map).bindPopup('<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'+(acts || 'без действий по знакам'), {{maxWidth:280}});
 }});
+
+// ---- yellow corridor markers (OSM sign recon outside document zones) ----
+const corrGroup = L.layerGroup();
+corr.forEach(c => {{
+  L.marker([c.lat, c.lon], {{
+    icon: L.divIcon({{className:'', html:'<div class="corr-icon">'+c.n+'</div>', iconSize:[18,18], iconAnchor:[9,9]}}),
+    zIndexOffset: -500
+  }}).addTo(corrGroup).bindPopup('<b>⚠ Возможная помеха №'+c.n+'</b><br>Знак у примыкания (данные OSM)<br>~'+c.dist+' м от оси маршрута<br><span style="color:#888">В документе НЕ помечен — проверить визуально</span>', {{maxWidth:260}});
+}});
+corrGroup.addTo(map);
+L.control.layers(null, {{'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}}, {{collapsed: window.matchMedia('(max-width: 640px)').matches}}).addTo(map);
 
 L.marker([50.398092, 8.073919], {{
   icon: L.divIcon({{className:'', html:'<div class="start-icon">A</div>', iconSize:[22,22], iconAnchor:[11,11]}})
