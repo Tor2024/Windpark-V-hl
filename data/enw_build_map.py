@@ -123,7 +123,8 @@ zones.forEach(z => {{
   const acts = z.actions.map(a => '• ' + a).join('<br>');
   const ids = z.ids.length ? ' (п. ' + z.ids.join(', ') + ')' : '';
   L.marker([z.lat, z.lon], {{
-    icon: L.divIcon({{className:'', html:'<div class="zone-icon">'+z.n+'</div>', iconSize:[24,24], iconAnchor:[12,12]}})
+    icon: L.divIcon({{className:'', html:'<div class="zone-icon">'+z.n+'</div>', iconSize:[24,24], iconAnchor:[12,12]}}),
+    zIndexOffset: 1000
   }}).addTo(map).bindPopup('<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'+(acts || 'без действий по знакам'), {{maxWidth:280}});
 }});
 
