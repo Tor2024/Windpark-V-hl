@@ -120,10 +120,9 @@ L.polyline(routePts, {{color:'#0d3d78', weight:9, opacity:.25}}).addTo(map);
 L.polyline(routePts, {{color:'#1565c0', weight:5, opacity:.9}}).addTo(map);
 
 zones.forEach(z => {{
-  // zones 1/15 share coords with A/B markers — offset them ~70 m so both stay visible
+  // zone 1 shares coords with A marker — offset it ~70 m so both stay visible
   let lat = z.lat, lon = z.lon;
   if (z.n === 1) {{ lat -= 0.00045; lon -= 0.00045; }}
-  if (z.n === 15) {{ lat += 0.00045; lon -= 0.00045; }}
   const acts = z.actions.map(a => '• ' + a).join('<br>');
   const ids = z.ids.length ? ' (п. ' + z.ids.join(', ') + ')' : '';
   L.marker([lat, lon], {{
