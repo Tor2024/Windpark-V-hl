@@ -187,8 +187,8 @@ L.marker([51.4880, 9.0600], {{
 }}).addTo(map).bindPopup('<b>C — A44 → Kreuz Wünnenberg</b><br>Финиш основного маршрута (направо), 51.48800, 9.06000');
 
 // ---- live geolocation (starts on first user gesture, then continuous) ----
-const meIcon = (pulse) => L.divIcon({{className:'', iconSize:[34,22], iconAnchor:[17,11],
-  html:'<div style="width:34px;height:22px;transform:rotate(-90deg)"><svg viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">'
+const meIcon = (pulse, heading) => L.divIcon({{className:'', iconSize:[34,22], iconAnchor:[17,11],
+  html:'<div style="width:34px;height:22px;transform:rotate(' + (heading == null ? -90 : heading - 90) + 'deg)"><svg viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">'
  +'<path d="M3 14 L7 7 L20 6 L27 9 L32 12 L32 16 L2 16 Z" fill="#fbc02d" stroke="#5d4037" stroke-width="1.2"/>'
  +'<rect x="8" y="8.5" width="7" height="4" rx="1" fill="#fff" opacity=".85"/>'
  +'<circle cx="9" cy="17" r="2.6" fill="#263238" stroke="#000" stroke-width=".5"/>'
@@ -197,6 +197,7 @@ const meIcon = (pulse) => L.divIcon({{className:'', iconSize:[34,22], iconAnchor
  +(pulse ? '<div style="position:absolute;left:9px;top:-6px;width:16px;height:16px;border-radius:50%;border:2px solid #fbc02d;animation:mePulse 2s ease-out infinite"></div>' : '')
  +'</div>'}});
 let meMarker = null, meCircle = null, geoStarted = false, followMode = false, programmatic = false;
+let lastPos = null, lastHeading = null;
 // blink toggle
 const blinkBtn = L.control({{position:'bottomleft'}});
 blinkBtn.onAdd = function() {{
@@ -215,7 +216,7 @@ function setBlink(on) {{
     let phase = true;
     blinkTimer = setInterval(() => {{
       phase = !phase;
-      meMarker.setIcon(meIcon(phase));
+      meMarker.setIcon(meIcon(phase, lastHeading));
     }}, 1000);
   }}
 }}
@@ -236,8 +237,23 @@ function startGeo() {{
 function onPos(p) {{
   const ll = [p.coords.latitude, p.coords.longitude];
   document.getElementById('geoBtn').textContent = '🎯 Слежение активно';
+  // heading: prefer GPS course; fall back to bearing between fixes
+  let heading = lastHeading;
+  if (p.coords.heading != null && !isNaN(p.coords.heading)) {{
+    heading = p.coords.heading;
+  }} else if (lastPos && (p.coords.latitude !== lastPos[0] || p.coords.longitude !== lastPos[1])) {{
+    const toRad = d => d * Math.PI / 180, toDeg = r => r * 180 / Math.PI;
+    const dLon = toRad(p.coords.longitude - lastPos[1]);
+    const la1 = toRad(lastPos[0]), la2 = toRad(p.coords.latitude);
+    const y = Math.sin(dLon) * Math.cos(la2);
+    const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLon);
+    const brg = toDeg(Math.atan2(y, x));
+    if (isFinite(brg)) heading = brg;
+  }}
+  if (heading != null) lastHeading = heading;
+  lastPos = ll;
   if (!meMarker) {{
-    meMarker = L.marker(ll, {{icon: meIcon(true), zIndexOffset: -900}}).addTo(map)
+    meMarker = L.marker(ll, {{icon: meIcon(true, heading), zIndexOffset: -900}}).addTo(map)
       .bindPopup('<b>Вы здесь</b><br>Точность: ' + Math.round(p.coords.accuracy) + ' м');
     meCircle = L.circle(ll, {{radius: p.coords.accuracy, color:'#fbc02d', weight:1, fillOpacity:.08, interactive:false}}).addTo(map);
     meMarker.on('click', () => meMarker.openPopup());
@@ -255,6 +271,7 @@ function onPos(p) {{
     meMarker.setLatLng(ll);
     meCircle.setLatLng(ll).setRadius(p.coords.accuracy);
     meMarker.getPopup().setContent('<b>Вы здесь</b><br>Точность: ' + Math.round(p.coords.accuracy) + ' м');
+    meMarker.setIcon(meIcon(blinkOn, heading));  // rotate to course
   }}
   // keep the vehicle marker below sign/corridor markers
   if (meMarker.getElement()) meMarker.getElement().style.zIndex = 300;
