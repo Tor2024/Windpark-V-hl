@@ -52,7 +52,7 @@ for z in zones:
         'actions': zone_actions[z['n']],
     })
 zones_js = json.dumps(ZJS, ensure_ascii=False)
-corr_js = json.dumps([{'lat': c['lat'], 'lon': c['lon'], 'n': c['n'], 'dist': c['dist_m']} for c in corr], ensure_ascii=False)
+corr_js = json.dumps([{'lat': c['lat'], 'lon': c['lon'], 'n': c['n'], 'dist': c['dist_m'], 'ramp': c.get('ramp', False)} for c in corr], ensure_ascii=False)
 
 geojson = json.dumps({'type': 'LineString', 'coordinates': route['geom']})
 km = str(round(route['distance_m']/1000, 1)).replace('.', ',')
@@ -133,7 +133,7 @@ corr.forEach(c => {{
   L.marker([c.lat, c.lon], {{
     icon: L.divIcon({{className:'', html:'<div class="corr-icon">'+c.n+'</div>', iconSize:[18,18], iconAnchor:[9,9]}}),
     zIndexOffset: -500
-  }}).addTo(corrGroup).bindPopup('<b>⚠ Возможная помеха №'+c.n+'</b><br>Знак у примыкания (данные OSM)<br>~'+c.dist+' м от оси маршрута<br><span style="color:#888">В документе НЕ помечен — проверить визуально</span>', {{maxWidth:260}});
+  }}).addTo(corrGroup).bindPopup('<b>⚠ Возможная помеха №'+c.n+'</b><br>Знак у примыкания (данные OSM)<br>~'+c.dist+' м от оси маршрута'+(c.ramp?'<br><b>На съезде/рампе</b> — рядом с зоной документа':'')+'<br><span style="color:#888">В документе НЕ помечен — проверить визуально</span>', {{maxWidth:260}});
 }});
 corrGroup.addTo(map);
 L.control.layers(null, {{'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}}, {{collapsed: window.matchMedia('(max-width: 640px)').matches}}).addTo(map);
