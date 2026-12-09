@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schwertransport-Routen — карты маршрутов и знаков</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#0e1420;color:#e8ecf3;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{max-width:860px;width:100%}
+  h1{font-size:22px;font-weight:600;margin:0 0 6px}
+  .sub{color:#8fa0b8;font-size:14px;margin-bottom:28px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  a.card{display:block;background:#171f2e;border:1px solid #24304a;border-radius:14px;padding:22px;
+    text-decoration:none;color:inherit;transition:border-color .18s, transform .18s}
+  a.card:hover{border-color:#3d5da8;transform:translateY(-2px)}
+  .card h2{margin:0 0 8px;font-size:17px;color:#fff}
+  .card p{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:#a8b6cc}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;margin-right:6px;margin-top:4px}
+  .t-blue{background:#12315c;color:#7fb3ff}
+  .t-orange{background:#4a2a08;color:#ffb74d}
+  .t-green{background:#0e3a24;color:#66d99a}
+  .meta{color:#5f7089;font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Schwertransport-Routen — карты и требования по знакам</h1>
+  <div class="sub">Строительные разведдокументы SETREO: маршрут, точки снятия/возврата знаков, живая геолокация</div>
+  <div class="cards">
+    <a class="card" href="WP_Voehl_Route_Zeichen.html">
+      <h2>Windpark Vöhl — Rückführung GENO (E-160 EP5)</h2>
+      <p>Basdorf (Windpark) → L3084 → B251 → B252 → A44 AS(64) Diemelstadt.
+      Два маршрута: основной (Kreuz Wünnenberg) и альтернатива (Kassel, разд. 2.3).
+      13 красных точек снятия знаков (Alraft + Berndorf) + жёлтая разведка коридора.</p>
+      <span class="tag t-blue">46,4 км осн.</span><span class="tag t-blue">45,3 км альт.</span><span class="tag t-green">13 знаков</span>
+      <div class="meta">SETREO VS 1, 31.07.2026 · W-12749/O-15836</div>
+    </a>
+    <a class="card" href="ENW_07900_Route_Massnahmen.html">
+      <h2>ENW 07900_1 — Umfahrung E175 RTB</h2>
+      <p>A3 AS(42) Limburg-Nord → B49 → K448 → L3109 → L299 → B54 → A45 AS(24) Haiger/Burbach.
+      15 зон мероприятий с полным списком действий по знакам во всплывашках.
+      Альтернативных маршрутов в документе нет.</p>
+      <span class="tag t-orange">54,5 км</span><span class="tag t-green">15 зон · 64 меры</span>
+      <div class="meta">SETREO ENW 07900_1 VS 8, 20.05.2026 · № 20280</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+﻿p05 2.     | A3 AS(42) Limburg-Nord / Zufahrt B49  Wegweiser demontieren /                         | Wegweiser demontieren / ; versetzen, Schilder entfernen, ; 30m x 6m Fläche überfahren ; und schützen, LP ziehen ; Leitpfosten auf Schutzplanke
+p05 2a.    | A3 AS(42) Limburg-Nord / Zufahrt B49  LP ziehen                                       | LP ziehen ; Leitpfosten auf Schutzplanke
+p05 2b.    | A3 AS(42) Limburg-Nord / Zufahrt B49  Schutzplanke überschwenken,                     | Leitpfosten auf Schutzplanke ; entfernen, Schilder entfernen
+p06 2c.    | A3 AS(42) Limburg-Nord / Zufahrt B49  Schutzplanke überschwenken,                     | Leitpfosten auf Schutzplanke
+p06 2d.    | A3 AS(42) Limburg-Nord / Zufahrt B49  Schilder entfernen, LP ziehen                   | Schilder entfernen, LP ziehen
+p07 2e.    | A3 AS(42) Limburg-Nord / Zufahrt B49  Schild entfernen, LP ziehen                     | Schild entfernen, LP ziehen
+p08 3a.    | B49, rechts abbiegen Richtung K448  Schutzplanke überschwenken,                       | Leitpfosten auf Schutzplanke
+p08 3b.    | B49, rechts abbiegen Richtung K448  Schutzplanke überschwenken,                       | Leitpfosten auf Schutzplanke
+p09 4.     | B49, Richtung K448  Wegweiser H~3.7m überschwenken, LP ziehen                         | Wegweiser H~3.7m ; überschwenken, LP ziehen
+p10 4a.    | B49, Richtung K448  Wegweiser demontieren, Schilder entfernen, Leitpfosten            | Wegweiser demontieren, ; Schilder entfernen, Leitpfosten
+p10 4b.    | B49, Richtung K448   Wegweiser demontieren,                                           | Wegweiser demontieren, ; Schild entfernen, Leitpfosten
+p11 5b.    | B49, Richtung K448  Ausbauarbeiten wurden durchgeführt                                | Leitpfosten auf Schutzplanke
+p12 5c.    | B49, Richtung K448   Ausbauarbeiten wurden                                            | durchgeführt, LP ziehen
+p13 6a.    | K448  LP ziehen, Schilder entfernen                                                   | LP ziehen, Schilder entfernen
+p14 6b.    | K448  LP ziehen                                                                       | LP ziehen
+p14 7.     | K448, Kreisverkehr  Ausbauarbeiten wurden durchgeführt                                | Schild entfernen
+p15 7a.    | K448, Kreisverkehr  Ausbauarbeiten wurden durchgeführt                                | Schild entfernen, Wegweiser ; Insel überfahren und schützen
+p15 7b.    | K448, Kreisverkehr  Ausbauarbeiten wurden durchgeführt                                | Wegweiser demontieren ; 5m x 1m Insel überfahren und
+p16 8.     | L3109  LP ziehen                                                                      | LP ziehen
+p17 8a.    | L3109  LP ziehen                                                                      | LP ziehen
+p18 9.     | L3109 / L3278 Kreisverkehr  Ausbauarbeiten wurden                                     | LP ziehen, Schild entfernen
+p19 9a.    | L3109 / L3278 Kreisverkehr  Ausbauarbeiten wurden                                     | Bake entfernen
+p21 10.    | L299 / Ortsdurchfahrt Neunkirchen  beidseitiges Halteverbot bis                       | beidseitiges Halteverbot bis
+p23 11a.   | L299 / Ortsdurchfahrt Neunkirchen  Verkehrsspiegel und Schild                         | Verkehrsspiegel und Schild
+p26 13.    | L299  LP ziehen Wanne                                                                 | LP ziehen
+p30 15.    | B54 im Gegenverkehr fahren  20m x 2m Fläche überfahren                                | 20m x 2m Fläche überfahren
+p30 15a.   | B54  im Gegenverkehr fahren                                                           | 20m x 2m Fläche überfahren
+p33 18.    | B54 / Ortseinfahrt Rennerod Kreisverkehr  im Gegenverkehr fahren                      | Schild entfernen, ; Wegweiser demontieren
+p33 18a.   | B54 / Ortseinfahrt Rennerod Kreisverkehr  im Gegenverkehr fahren                      | Wegweiser demontieren
+p33 18b.   | B54 / Ortseinfahrt Rennerod Kreisverkehr  13m x 1.5m Insel überfahren                 | 13m x 1.5m Insel überfahren ; und schützen, Wegweiser ; demontieren, Schild entfernen
+p34 19.    | B54 / Ortsdurchfahrt Rennerod  beidseitiges Halteverbot bis                           | beidseitiges Halteverbot bis
+p36 21.    | B54 / Ortsdurchfahrt Rennerod  im Gegenverkehr fahren                                 | 53m x 1m Fläche überfahren ; und schützen, Schild
+p36 21a.   | B54 / Ortsdurchfahrt Rennerod  im Gegenverkehr fahren                                 | 53m x 1m Fläche überfahren ; Plakat entfernen ; Halteverbot auf Privatgelände
+p36 21b.   | B54 / Ortsdurchfahrt Rennerod  im Gegenverkehr fahren                                 | Verkehrsspiegel entfernen
+p37 21c.   | B54 / Ortsdurchfahrt Rennerod  im Gegenverkehr fahren                                 | 40m x 1m Fläche überfahren ; und schützen, Schild
+p39 24.    | B54 / Ortsdurchfahrt Emmerichenhain  beidseitiges Halteverbot bis                     | beidseitiges Halteverbot bis
+p40 24b.   | B54 / Ortsdurchfahrt Emmerichenhain  38m x 2.5m Fläche überfahren                     | 38m x 2.5m Fläche überfahren
+p41 25a.   | B54 / Ortsdurchfahrt Emmerichenhain  Geländer H~1,20m                                 | 16m x 1.5m Insel überfahren ; Schilder entfernen
+p41 25b.   | B54 / Ortsdurchfahrt Emmerichenhain  16m x 1.5m Insel überfahren                      | 16m x 1.5m Insel überfahren ; Schilder entfernen
+p42 25c.   | B54 / Ortsdurchfahrt Emmerichenhain  50m x 1m Fläche überfahren                       | 50m x 1m Fläche überfahren
+p43 25d.   | B54 / Ortsdurchfahrt Emmerichenhain  Nachläufer rangiert nach der                     | 85m x 2m Fläche überfahren
+p43 25e.   | B54 / Ortsdurchfahrt Emmerichenhain  Nachläufer rangiert nach der                     | 85m x 2m Fläche überfahren ; und schützen, Halteverbot auf
+p44 25f.   | B54 / Ortsdurchfahrt Emmerichenhain  Nachläufer rangiert nach der                     | 85m x 2m Fläche überfahren ; und schützen, Halteverbot auf ; Blumenkübel entfernen
+p45 25g.   | B54 / Ortsdurchfahrt Emmerichenhain  Nachläufer rangiert nach der                     | Halteverbot auf Gehweg
+p46 25h.   | B54 / Ortsdurchfahrt Emmerichenhain  85m x 2m Fläche überfahren                       | 85m x 2m Fläche überfahren
+p46 25i.   | B54 / Ortsdurchfahrt Emmerichenhain  85m x 2m Fläche überfahren                       | 85m x 2m Fläche überfahren
+p48 26.    | B54 / Ortsdurchfahrt Zehnhausen  Schilder entfernen                                   | Schilder entfernen
+p48 26a.   | B54 / Ortsdurchfahrt Zehnhausen  Schilder entfernen                                   | Schilder entfernen
+p49 27.    | B54, Kreisverkehr  Schild entfernen, 12m x 1m Fläche überfahren                       | Schild entfernen, ; 12m x 1m Fläche überfahren
+p49 27a.   | B54 / L911, Kreisverkehr   momentan Baustelle – vor                                   | 15m x 3m Fläche überfahren ; und schützen, Poller ; entfernen, Schild enfernen
+p49 27b.   | B54 / L911, Kreisverkehr  15m x 3m Fläche überfahren und schützen, Schilder           | 15m x 3m Fläche überfahren ; und schützen, Schilder ; entfernen, Poller entfernen
+p50 28.    | B54 / L911, Kreisverkehr  im den Gegenverkehr fahren                                  | 4m x 1m Insel überfahren und ; schützen, Schild entfernen
+p50 28a.   | B54 / L911, Kreisverkehr  in den Gegenverkehr fahren                                  | 4m x 1m Insel überfahren und
+p51 28b.   | B54 / L911, Kreisverkehr  im Gegenverkehr fahren                                      | 16m x 3m Insel überfahren ; und schützen, Schilder ; entfernen, Poller entfernen
+p51 29.    | B54  Baken auf Fahrbahnbegrenzung                                                     | Baken auf
+p52 29a.   | B54  7m Fahrbahnbegrenzung und Schilder entfernen                                     | Schilder entfernen
+p52 29b.   | B54  Baken auf Fahrbahnbegrenzung                                                     | Baken auf
+p53 30.    | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | Schild entfernen, ; 45m x 4m Fläche überfahren
+p53 30a.   | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | Schild entfernen, Wegweiser ; demontieren, LP ziehen ; 15m x 5m Insel überfahren
+p53 30b.   | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | LP ziehen, Schilder entfernen
+p54 30d.   | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | LP ziehen, Schilder entfernen ; 63m x 4m Fläche überfahren
+p55 31.    | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | LP ziehen, Bewuchs stutzen
+p55 31a.   | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | LP ziehen, ; überschwenken, Leitpfosten ; Bewuchs stutzen, Schild
+p55 31b.   | B54 / Zufahrt A45 AS(24) Haiger/Burbach Rifa Dortmund                                 | LP ziehen, ; überschwenken, Leitpfosten ; Bewuchs stutzen, Schild
+TOTAL sign-action entries: 64

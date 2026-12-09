@@ -80,6 +80,14 @@ html = f'''<!DOCTYPE html>
   .start-icon,.end-icon{{background:#1565c0;color:#fff;border:2px solid #fff;border-radius:50%;font:bold 11px/20px Segoe UI,Arial;
     text-align:center;width:22px;height:22px;box-shadow:0 1px 4px rgba(0,0,0,.5)}}
   @keyframes mePulse{{0%{{transform:scale(.6);opacity:.9}}70%{{transform:scale(1.6);opacity:0}}100%{{transform:scale(1.6);opacity:0}}}}
+  @media (max-width: 640px) {{
+    .panel{{top:64px;right:8px;left:auto;max-width:46vw;max-height:46vh;overflow-y:auto;padding:7px 10px;font-size:11px;line-height:1.4}}
+    .panel b{{font-size:12px}}
+    .leaflet-control-layers{{max-width:46vw;font-size:12px}}
+    .leaflet-control-layers.expanded{{max-height:60vh;overflow-y:auto}}
+    .leaflet-control-zoom a{{width:34px !important;height:34px !important;line-height:32px !important;font-size:18px}}
+    #geoBtn,#blinkBtn,#centerBtn{{padding:12px 14px !important;font-size:13px !important}}
+  }}
 </style>
 </head>
 <body>
@@ -148,7 +156,7 @@ L.control.layers({{
 }}, {{
   '⚠ Помехи осн. маршрута (жёлтые)': corrMainGroup,
   '⚠ Помехи альтернативы (жёлтые)': corrAltGroup
-}}, {{collapsed:false}}).addTo(map);
+}}, {{collapsed: window.matchMedia('(max-width: 640px)').matches}}).addTo(map);
 // sync corridor layers with route selection
 map.on('overlayadd overlayremove', e => {{
   if (e.name === 'Основной (Kreuz Wünnenberg)') {{ if (map.hasLayer(mainGroup)) corrMainGroup.addTo(map); else corrMainGroup.remove(); }}
