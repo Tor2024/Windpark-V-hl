@@ -190,6 +190,7 @@ L.marker([51.4880, 9.0600], {{
 const meIcon = (pulse, heading) => L.divIcon({{className:'', iconSize:[34,22], iconAnchor:[17,11],
   html:'<div style="width:34px;height:22px;transform:rotate(' + (heading == null ? -90 : heading - 90) + 'deg)"><svg viewBox="0 0 34 22" xmlns="http://www.w3.org/2000/svg">'
  +'<path d="M3 14 L7 7 L20 6 L27 9 L32 12 L32 16 L2 16 Z" fill="#fbc02d" stroke="#5d4037" stroke-width="1.2"/>'
+ +'<path d="M27 4 L33 9 L27 14 Z" fill="#1565c0" stroke="#0d3d78" stroke-width=".8"/>'
  +'<rect x="8" y="8.5" width="7" height="4" rx="1" fill="#fff" opacity=".85"/>'
  +'<circle cx="9" cy="17" r="2.6" fill="#263238" stroke="#000" stroke-width=".5"/>'
  +'<circle cx="25" cy="17" r="2.6" fill="#263238" stroke="#000" stroke-width=".5"/>'
