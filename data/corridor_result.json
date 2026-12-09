@@ -1,0 +1,973 @@
+[
+ {
+  "lat": 51.226621,
+  "lon": 8.9507199,
+  "dist_m": 3,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2301305,
+  "lon": 8.9650984,
+  "dist_m": 4,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.240582,
+  "lon": 8.967779,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "name": "Alraft",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.2426583,
+  "lon": 8.9698166,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "name": "Alraft",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.24869,
+  "lon": 8.9685271,
+  "dist_m": 0,
+  "zone": "Alraft (map #1)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2550143,
+  "lon": 8.9445979,
+  "dist_m": 7,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2551864,
+  "lon": 8.9443556,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2552398,
+  "lon": 8.9466533,
+  "dist_m": 8,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2553688,
+  "lon": 8.9398496,
+  "dist_m": 7,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2555293,
+  "lon": 8.939717,
+  "dist_m": 10,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2558422,
+  "lon": 8.9477609,
+  "dist_m": 13,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2558735,
+  "lon": 8.9356114,
+  "dist_m": 10,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2558958,
+  "lon": 8.9666942,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2559551,
+  "lon": 8.9484577,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "alt_name": "Korbach",
+   "direction": "forward",
+   "name": "Meineringhausen",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.2560116,
+  "lon": 8.9356483,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.256396,
+  "lon": 8.9329453,
+  "dist_m": 9,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2565806,
+  "lon": 8.9313391,
+  "dist_m": 7,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "stop"
+  }
+ },
+ {
+  "lat": 51.2566105,
+  "lon": 8.930059,
+  "dist_m": 8,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2567685,
+  "lon": 8.9294419,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "alt_name": "Korbach",
+   "direction": "backward",
+   "name": "Meineringhausen",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.2594568,
+  "lon": 8.9389045,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "alt_name": "Korbach",
+   "direction": "backward",
+   "name": "Meineringhausen",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.2610049,
+  "lon": 8.9077405,
+  "dist_m": 9,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2611424,
+  "lon": 8.9078583,
+  "dist_m": 9,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2617092,
+  "lon": 8.9057731,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2797896,
+  "lon": 8.8950064,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2885722,
+  "lon": 8.87897,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.2895187,
+  "lon": 8.8791045,
+  "dist_m": 14,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.291109,
+  "lon": 8.8804339,
+  "dist_m": 13,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3050327,
+  "lon": 8.9041442,
+  "dist_m": 10,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.305111,
+  "lon": 8.9042513,
+  "dist_m": 14,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "maxspeed": "60",
+   "traffic_sign": "maxspeed"
+  }
+ },
+ {
+  "lat": 51.3051521,
+  "lon": 8.9039743,
+  "dist_m": 8,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3065165,
+  "lon": 8.9057717,
+  "dist_m": 0,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "name": "Berndorf",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.306706,
+  "lon": 8.9056741,
+  "dist_m": 15,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3068037,
+  "lon": 8.9060484,
+  "dist_m": 10,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3080708,
+  "lon": 8.9058299,
+  "dist_m": 11,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3086839,
+  "lon": 8.9058029,
+  "dist_m": 9,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3094392,
+  "lon": 8.9061557,
+  "dist_m": 7,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3095827,
+  "lon": 8.9060722,
+  "dist_m": 0,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3104781,
+  "lon": 8.9074485,
+  "dist_m": 15,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3106062,
+  "lon": 8.9085279,
+  "dist_m": 13,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.311618,
+  "lon": 8.910261,
+  "dist_m": 10,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3123008,
+  "lon": 8.910678,
+  "dist_m": 0,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "name": "Berndorf",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.3135366,
+  "lon": 8.9115825,
+  "dist_m": 4,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.313682,
+  "lon": 8.9111217,
+  "dist_m": 40,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "name": "Berndorf",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.3159293,
+  "lon": 8.9132881,
+  "dist_m": 15,
+  "zone": "Berndorf (map #2-13)",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3250775,
+  "lon": 8.9235641,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3320273,
+  "lon": 8.9313564,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3320579,
+  "lon": 8.9311885,
+  "dist_m": 17,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3321375,
+  "lon": 8.931343,
+  "dist_m": 17,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3348629,
+  "lon": 8.937627,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3362889,
+  "lon": 8.9736897,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "name": "Twiste",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.3364516,
+  "lon": 8.969247,
+  "dist_m": 9,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.33658,
+  "lon": 8.9714479,
+  "dist_m": 16,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3365832,
+  "lon": 8.9706588,
+  "dist_m": 12,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3366186,
+  "lon": 8.9692429,
+  "dist_m": 9,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3366912,
+  "lon": 8.9813141,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3367753,
+  "lon": 8.9653222,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3368882,
+  "lon": 8.9641299,
+  "dist_m": 10,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3369795,
+  "lon": 8.9652937,
+  "dist_m": 10,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3370527,
+  "lon": 8.964343,
+  "dist_m": 10,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3375079,
+  "lon": 8.9603054,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3386354,
+  "lon": 8.9531911,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "name": "Twiste",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.3386379,
+  "lon": 8.9564877,
+  "dist_m": 10,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3386898,
+  "lon": 8.9531674,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.338751,
+  "lon": 8.9556532,
+  "dist_m": 12,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3413648,
+  "lon": 8.9908175,
+  "dist_m": 5,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3561726,
+  "lon": 8.991418,
+  "dist_m": 29,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3722844,
+  "lon": 8.996589,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.375258,
+  "lon": 8.9953928,
+  "dist_m": 32,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3815756,
+  "lon": 8.9947223,
+  "dist_m": 7,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3949577,
+  "lon": 9.00831,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3980644,
+  "lon": 9.0111979,
+  "dist_m": 5,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.3981265,
+  "lon": 9.0110569,
+  "dist_m": 7,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4152914,
+  "lon": 9.0186753,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4186167,
+  "lon": 9.0187456,
+  "dist_m": 12,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4208258,
+  "lon": 9.0179581,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4208974,
+  "lon": 9.0181835,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4368833,
+  "lon": 9.0209559,
+  "dist_m": 11,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4369347,
+  "lon": 9.0212338,
+  "dist_m": 9,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4467262,
+  "lon": 9.016129,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "name": "Gashol",
+   "traffic_sign": "DE:385"
+  }
+ },
+ {
+  "lat": 51.4491908,
+  "lon": 9.0143013,
+  "dist_m": 22,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4501117,
+  "lon": 9.0142264,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "name": "Gashol",
+   "traffic_sign": "DE:385"
+  }
+ },
+ {
+  "lat": 51.4676251,
+  "lon": 9.0224719,
+  "dist_m": 5,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4760408,
+  "lon": 9.0224227,
+  "dist_m": 5,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4839304,
+  "lon": 9.010759,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "forward",
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4839699,
+  "lon": 9.0093894,
+  "dist_m": 59,
+  "zone": "NEW",
+  "tags": {
+   "direction": "backward",
+   "name": "Rhoden",
+   "traffic_sign": "city_limit"
+  }
+ },
+ {
+  "lat": 51.4895724,
+  "lon": 9.0107342,
+  "dist_m": 19,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4895742,
+  "lon": 9.0112762,
+  "dist_m": 19,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4897038,
+  "lon": 9.0108687,
+  "dist_m": 12,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4898744,
+  "lon": 9.0108825,
+  "dist_m": 25,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4919179,
+  "lon": 9.0143469,
+  "dist_m": 6,
+  "zone": "NEW",
+  "tags": {
+   "direction": "250",
+   "mapillary": "23943124025330228",
+   "traffic_sign": "DE:205"
+  }
+ },
+ {
+  "lat": 51.4919596,
+  "lon": 9.014408,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4922181,
+  "lon": 9.0145221,
+  "dist_m": 29,
+  "zone": "NEW",
+  "tags": {
+   "direction": "160",
+   "traffic_sign": "DE:205"
+  }
+ },
+ {
+  "lat": 51.4922673,
+  "lon": 9.0143787,
+  "dist_m": 34,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4922999,
+  "lon": 9.0139725,
+  "dist_m": 42,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ },
+ {
+  "lat": 51.4923428,
+  "lon": 9.0140006,
+  "dist_m": 46,
+  "zone": "NEW",
+  "tags": {
+   "direction": "90",
+   "mapillary": "646153381320587",
+   "traffic_sign": "DE:205"
+  }
+ },
+ {
+  "lat": 51.5044431,
+  "lon": 8.9586104,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "traffic_sign": "DE:274-100"
+  }
+ },
+ {
+  "lat": 51.5047158,
+  "lon": 8.9574956,
+  "dist_m": 0,
+  "zone": "NEW",
+  "tags": {
+   "traffic_sign": "DE:274-120"
+  }
+ },
+ {
+  "lat": 51.5068505,
+  "lon": 8.9560489,
+  "dist_m": 14,
+  "zone": "NEW",
+  "tags": {
+   "highway": "give_way"
+  }
+ }
+]
