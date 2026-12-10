@@ -73,8 +73,8 @@ L.polyline(routePts, {color:'#1565c0', weight:5, opacity:.9}).addTo(map);
 
 zones.forEach(z => {
   let lat = z.lat, lon = z.lon;
-  // zone 1 shares coords with A marker (port start) — shift it beside
-  if (z.n === 1) { lat += 0.00045; lon += 0.00045; }
+  // zone 1 near A marker (port start): shift ~60 m ALONG Kranstraße (route pt idx3) so both stay on-road
+  if (z.n === 1) { lat = routePts[3][0]; lon = routePts[3][1]; }
   const acts = z.actions.map(a => '• ' + a).join('<br>');
   const ids = z.ids.length ? ' (п. ' + z.ids.join(', ') + ')' : '';
   const thumb = z.photos.length
