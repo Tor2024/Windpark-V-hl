@@ -23,13 +23,15 @@
     text-align:center;width:22px;height:22px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
   .panel-toggle{display:none}
   .leaflet-top.leaflet-right .leaflet-control-layers{margin-top:46px}
+  .layers-tab{position:absolute;top:58px;right:10px;z-index:1001;background:#fff;border:0;border-radius:6px;
+    padding:8px 10px;font:bold 14px/1 Segoe UI,Arial;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
   @keyframes mePulse{0%{transform:scale(.6);opacity:.9}70%{transform:scale(1.6);opacity:0}100%{transform:scale(1.6);opacity:0}}
   @media (max-width: 640px) {
     .panel{top:64px;right:8px;left:auto;max-width:46vw;max-height:46vh;overflow-y:auto;padding:7px 10px;font-size:11px;line-height:1.4;
       transform:translateX(calc(100% + 20px))}
     .panel.open{transform:none}
     .panel-tab{top:64px;padding:12px 8px}
-    .leaflet-top.leaflet-right .leaflet-control-layers{margin-top:0}
+    .layers-tab{top:112px}
     .panel b{font-size:12px}
     .leaflet-control-zoom a{width:34px !important;height:34px !important;line-height:32px !important;font-size:18px}
   }
@@ -103,7 +105,18 @@ corr.forEach(c => {
   }).addTo(corrGroup).bindPopup('<b>⚠ Возможная помеха №'+c.n+'</b><br>Знак у примыкания (данные OSM)<br>~'+c.dist+' м от оси маршрута'+(c.ramp?'<br><b>На съезде/рампе</b> — рядом с зоной документа':'')+'<br><span style="color:#888">В документе НЕ помечен — проверить визуально</span>', {maxWidth:260});
 });
 corrGroup.addTo(map);
-L.control.layers({'Схема (OSM)': osmLayer, 'Спутник (Esri)': satLayer}, {'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}, {collapsed: window.matchMedia('(max-width: 640px)').matches}).addTo(map);
+const layersCtrl = L.control.layers({'Схема (OSM)': osmLayer, 'Спутник (Esri)': satLayer}, {'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}).addTo(map);
+const layersCtrlEl = layersCtrl.getContainer();
+layersCtrlEl.style.display = 'none';
+const layersTab = document.createElement('button');
+layersTab.className = 'layers-tab';
+layersTab.id = 'layersTab';
+layersTab.textContent = '🗺 Слои';
+layersTab.addEventListener('click', () => {
+  const open = layersCtrlEl.style.display !== 'none';
+  layersCtrlEl.style.display = open ? 'none' : 'block';
+  layersTab.textContent = open ? '🗺 Слои' : '✖ Слои';
+});
 
 // ---- reverse (return) route mode: same line, reversed driving direction, sign re-installation ----
 const dirBtn = L.control({position:'bottomleft'});
