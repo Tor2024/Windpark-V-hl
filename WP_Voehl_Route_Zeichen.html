@@ -60,9 +60,10 @@ const mainPts = routeMain.coordinates.map(c => [c[1], c[0]]);
 const allPts = altPts.concat(mainPts);
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(allPts).pad(0.03));
-L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
   maxZoom: 18, attribution: '© OpenStreetMap (openstreetmap.de)'
 }).addTo(map);
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 18, attribution: '© Esri World Imagery'});
 
 // ---- route layers (toggleable) ----
 const mainGroup = L.layerGroup();
@@ -97,6 +98,8 @@ corridorAlt.forEach((c, i) => {
 mainGroup.addTo(map); // main route ON by default
 corrMainGroup.addTo(map);
 L.control.layers({
+  'Схема (OSM)': osmLayer,
+  'Спутник (Esri)': satLayer,
   'Основной (Kreuz Wünnenberg)': mainGroup,
   'Альтернатива (Kassel, разд. 2.3)': altGroup
 }, {
