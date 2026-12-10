@@ -43,6 +43,7 @@
   ⚠ 1–33: возможные помехи — знаки у примыканий (OSM, вне зон документа)<br>
   🔵 A — старт (порт, Kranstraße), B — финиш (A2 AS19)<br>
   Две съездные зоны на A2: FR Bielefeld (разд. 2.2) и FR Dortmund (разд. 2.3)<br>
+  ⇄ Кнопка «Обратный маршрут» — режим установки знаков обратно (от B к A, номера зон как в документе)<br>
   <span style="color:#666">Источник: SETREO FWP 25-11-07 VS 1 (07.11.2025) №22035, OSM</span>
 </div>
 <div id="map"></div>
@@ -51,6 +52,7 @@ const route = {"type": "LineString", "coordinates": [[7.942322, 51.687557], [7.9
 const zones = [{"lat": 51.687536, "lon": 7.942311, "n": 1, "title": "Hafen Hamm-Uentrop, Kranstraße (Start)", "pages": "p4", "ids": ["1"], "actions": ["Kranstraße — проезд по территории порта"]}, {"lat": 51.687589, "lon": 7.946943, "n": 2, "title": "Kranstraße/L667: links abbiegen, Gegenverkehr, VZ entfernen, Insel überfahren", "pages": "p4–5", "ids": ["2", "2a", "2b"], "actions": ["Links abbiegen Kranstraße→L667", "Gegenverkehr", "VZ entfernen", "Insel überfahren"]}, {"lat": 51.691578, "lon": 7.950215, "n": 3, "title": "L667 Bahnübergang BETRA (DB, 8–10 Wochen Vorlauf)", "pages": "p6", "ids": ["3"], "actions": ["Bahnübergang BETRA (L667)", "DB Vorlauf 8–10 Wochen"]}, {"lat": 51.694283, "lon": 7.949952, "n": 4, "title": "L667/L736: rechts abbiegen, VZ entfernen, Insel 10×2m", "pages": "p6–7", "ids": ["4", "4a", "4b"], "actions": ["Rechts abbiegen L667→L736", "VZ entfernen", "Insel 10m×2m überfahren"]}, {"lat": 51.692642, "lon": 7.95411, "n": 5, "title": "L736 Brücke (Höhe)", "pages": "p8", "ids": ["5"], "actions": ["Brücke — Höhe prüfen"]}, {"lat": 51.691404, "lon": 7.957245, "n": 6, "title": "L736 Durchfahrtsverbot aufheben", "pages": "p8", "ids": ["6"], "actions": ["Durchfahrtsverbot aufheben"]}, {"lat": 51.67309, "lon": 7.986199, "n": 7, "title": "L736 Bahnübergang BETRA (kein DB-Gleis), LSA entfernen, Fläche 28×5m", "pages": "p9–10", "ids": ["7", "7a", "7b", "7c"], "actions": ["Bahnübergang BETRA (kein DB Gleis)", "Fläche 28m×5m überfahren", "LSA entfernen"]}, {"lat": 51.663443, "lon": 7.988267, "n": 8, "title": "L736: Baum entfernen, Geländer überschwenken, VZ entfernen", "pages": "p12–13", "ids": ["8", "8a", "8b"], "actions": ["Baum entfernen", "Geländer überschwenken", "VZ entfernen"]}, {"lat": 51.662756, "lon": 7.99413, "n": 9, "title": "L736: VZ entfernen, Geländer", "pages": "p13–15", "ids": ["9", "9a", "9b", "9c", "9d"], "actions": ["VZ entfernen", "Geländer"]}, {"lat": 51.662232, "lon": 8.000171, "n": 10, "title": "L736: VZ entfernen, Flächen 25×2m/12×1,5m/33×4m, Mast entfernen, Graben auffüllen", "pages": "p15–20", "ids": ["10", "10a", "10b", "10c", "10d", "10e"], "actions": ["VZ entfernen", "Flächen 25×2m + 12×1,5m + 33×4m überfahren", "Engstelle Hecke", "Mast/Telefonmast entfernen", "Graben auffüllen"]}, {"lat": 51.660646, "lon": 8.0145, "n": 11, "title": "L736 + Geländer", "pages": "p21–22", "ids": ["11", "11a", "11b", "11c", "12"], "actions": ["L736 Engstelle", "Geländer"]}, {"lat": 51.661182, "lon": 8.02565, "n": 12, "title": "L736 Oberleitung 7,80m, Lampe 7,00m", "pages": "p23", "ids": ["13", "13a", "13b"], "actions": ["Oberleitung 7,80m", "Lampe 7,00m"]}, {"lat": 51.657995, "lon": 8.032669, "n": 13, "title": "L736/B475: links abbiegen, Baum fällen, VZ+Baken entfernen, Zaun", "pages": "p23–24", "ids": ["14", "14a", "14b"], "actions": ["Links abbiegen L736→B475", "Baum fällen", "VZ entfernen", "Baken entfernen", "Zaun"]}, {"lat": 51.682954, "lon": 7.996038, "n": 14, "title": "B475 Brücke 4,75m, 100t beschränkt (A2 RiFa Süden)", "pages": "p32", "ids": ["16"], "actions": ["Brücke B475 4,75m", "100t beschränkt A2 Rifa Süden"]}, {"lat": 51.694255, "lon": 7.970898, "n": 15, "title": "Zufahrt A2 AS(19) FR Bielefeld: Gegenverkehr, Sperrung BAB-Abfahrt, Insel räumen/überfahren, LSA+VZ+LP entfernen, Schutzplanke überschwenken", "pages": "p25–31", "ids": ["15", "15a", "15b", "15c", "15d", "15e", "15f", "15g", "15h"], "actions": ["FR Bielefeld: Gegenverkehr", "Sperrung der BAB-Abfahrt erforderlich", "Insel räumen/überfahren", "LSA entfernen", "VZ entfernen", "LP entfernen (Innenbereich + Schutzplanke)", "Schutzplanke überschwenken"]}, {"lat": 51.695082, "lon": 7.968516, "n": 16, "title": "Zufahrt A2 AS(19) FR Dortmund: LP im Innenbereich entfernen, VZ entfernen, Inseln 20×4m/24×2,5m, LP+Baken auf Insel, Sperrung BAB-Abfahrt, Schutzplanke überschwenken", "pages": "p32–37", "ids": ["17", "17a", "17b", "17c", "17d", "17e", "17f", "17g"], "actions": ["FR Dortmund: LP im Innenbereich entfernen", "VZ entfernen", "Inseln 20×4m + 24×2,5m", "LP+Baken auf Insel", "Sperrung BAB-Abfahrt", "Schutzplanke überschwenken"]}];
 const corr = [{"lat": 51.6868696, "lon": 7.9452959, "n": 1, "dist": 0, "ramp": true}, {"lat": 51.686587, "lon": 7.9462829, "n": 2, "dist": 0, "ramp": true}, {"lat": 51.6865163, "lon": 7.9465257, "n": 3, "dist": 9, "ramp": true}, {"lat": 51.6902854, "lon": 7.9500481, "n": 4, "dist": 37, "ramp": false}, {"lat": 51.6904006, "lon": 7.9498011, "n": 5, "dist": 16, "ramp": false}, {"lat": 51.6927322, "lon": 7.949871, "n": 6, "dist": 15, "ramp": false}, {"lat": 51.69275, "lon": 7.9500085, "n": 7, "dist": 6, "ramp": false}, {"lat": 51.6849265, "lon": 7.9719208, "n": 8, "dist": 11, "ramp": false}, {"lat": 51.6848451, "lon": 7.971603, "n": 9, "dist": 12, "ramp": false}, {"lat": 51.6762238, "lon": 7.9816331, "n": 10, "dist": 10, "ramp": false}, {"lat": 51.6707291, "lon": 7.9843793, "n": 11, "dist": 6, "ramp": false}, {"lat": 51.6689453, "lon": 7.9838394, "n": 12, "dist": 11, "ramp": false}, {"lat": 51.6672113, "lon": 7.9831936, "n": 13, "dist": 0, "ramp": false}, {"lat": 51.6649782, "lon": 7.9827068, "n": 14, "dist": 8, "ramp": false}, {"lat": 51.6648745, "lon": 7.9824149, "n": 15, "dist": 31, "ramp": false}, {"lat": 51.6642797, "lon": 7.9850022, "n": 16, "dist": 7, "ramp": false}, {"lat": 51.6623691, "lon": 7.9888751, "n": 17, "dist": 51, "ramp": false}, {"lat": 51.662729, "lon": 7.989691, "n": 18, "dist": 0, "ramp": false}, {"lat": 51.6627535, "lon": 7.9907897, "n": 19, "dist": 8, "ramp": false}, {"lat": 51.66173, "lon": 7.9962138, "n": 20, "dist": 12, "ramp": false}, {"lat": 51.661447, "lon": 7.99752, "n": 21, "dist": 13, "ramp": false}, {"lat": 51.6656753, "lon": 8.0351646, "n": 22, "dist": 49, "ramp": false}, {"lat": 51.6656208, "lon": 8.0346867, "n": 23, "dist": 16, "ramp": false}, {"lat": 51.66569, "lon": 8.0344857, "n": 24, "dist": 6, "ramp": false}, {"lat": 51.6657495, "lon": 8.0346053, "n": 25, "dist": 16, "ramp": false}, {"lat": 51.6683047, "lon": 8.028011, "n": 26, "dist": 24, "ramp": false}, {"lat": 51.6682352, "lon": 8.0277014, "n": 27, "dist": 5, "ramp": false}, {"lat": 51.6894025, "lon": 7.9881038, "n": 28, "dist": 13, "ramp": false}, {"lat": 51.6936178, "lon": 7.9727998, "n": 29, "dist": 26, "ramp": false}, {"lat": 51.6935804, "lon": 7.9724314, "n": 30, "dist": 6, "ramp": false}, {"lat": 51.6962926, "lon": 7.9705705, "n": 31, "dist": 68, "ramp": true}, {"lat": 51.6975033, "lon": 7.9722909, "n": 32, "dist": 247, "ramp": true}, {"lat": 51.6924269, "lon": 7.9663713, "n": 33, "dist": 118, "ramp": true}];
 const routePts = route.coordinates.map(c => [c[1], c[0]]);
+const zoneMarkers = [];
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(routePts).pad(0.03));
 L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
@@ -65,10 +67,15 @@ zones.forEach(z => {
   if (z.n === 1) { lat += 0.00045; lon += 0.00045; }
   const acts = z.actions.map(a => '• ' + a).join('<br>');
   const ids = z.ids.length ? ' (п. ' + z.ids.join(', ') + ')' : '';
-  L.marker([lat, lon], {
+  const popupHtml = z => '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
+    + (acts || 'без действий по знакам')
+    + (reversed ? '<br><span style="color:#e65100"><b>⇄ Обратный маршрут:</b> здесь установить знаки обратно</span>' : '');
+  const mk = L.marker([lat, lon], {
     icon: L.divIcon({className:'', html:'<div class="zone-icon">'+z.n+'</div>', iconSize:[24,24], iconAnchor:[12,12]}),
     zIndexOffset: 1000
-  }).addTo(map).bindPopup('<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'+(acts || 'без действий по знакам'), {maxWidth:280});
+  }).addTo(map).bindPopup(popupHtml(z), {maxWidth:280});
+  mk._zone = z;
+  zoneMarkers.push(mk);
 });
 
 // ---- yellow corridor markers (OSM sign recon outside document zones) ----
@@ -82,10 +89,35 @@ corr.forEach(c => {
 corrGroup.addTo(map);
 L.control.layers(null, {'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}, {collapsed: window.matchMedia('(max-width: 640px)').matches}).addTo(map);
 
-L.marker([51.687557, 7.942322], {
+// ---- reverse (return) route mode: same line, reversed driving direction, sign re-installation ----
+let reversed = false;
+const dirBtn = L.control({position:'bottomleft'});
+dirBtn.onAdd = function() {
+  const d = L.DomUtil.create('div');
+  d.innerHTML = '<button id="dirBtn" style="background:#fff;border:0;border-radius:8px;padding:10px 16px;font:bold 14px Segoe UI,Arial;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;margin-left:8px">⇄ Обратный маршрут</button>';
+  L.DomEvent.disableClickPropagation(d);
+  return d;
+};
+dirBtn.addTo(map);
+function setDir(rev) {
+  reversed = rev;
+  document.getElementById('dirBtn').textContent = rev ? '➡ Прямой маршрут (монтаж знаков)' : '⇄ Обратный маршрут (демонтаж)';
+  document.getElementById('dirBtn').style.background = rev ? '#fff3e0' : '#fff';
+  // A/B popups swap roles; zone popups get "install back" note
+  aMarker.setPopupContent(rev
+    ? '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>⇄ ОБРАТНЫЙ: финиш — знаки устанавливаются здесь последними'
+    : '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>Старт, 51.68756, 7.94232');
+  bMarker.setPopupContent(rev
+    ? '<b>B — A2 AS(19) Hamm-Uentrop</b><br>⇄ ОБРАТНЫЙ: старт возврата — отсюда везём знаки обратно'
+    : '<b>B — A2 AS(19) Hamm-Uentrop</b><br>Финиш, 51.69329, 7.96737');
+  zoneMarkers.forEach(mk => mk.setPopupContent(popupHtml(mk._zone)));
+}
+document.getElementById('dirBtn').addEventListener('click', () => setDir(!reversed));
+
+const aMarker = L.marker([51.687557, 7.942322], {
   icon: L.divIcon({className:'', html:'<div class="start-icon">A</div>', iconSize:[22,22], iconAnchor:[11,11]})
 }).addTo(map).bindPopup('<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>Старт, 51.68756, 7.94232');
-L.marker([51.693285, 7.967375], {
+const bMarker = L.marker([51.693285, 7.967375], {
   icon: L.divIcon({className:'', html:'<div class="end-icon">B</div>', iconSize:[22,22], iconAnchor:[11,11]})
 }).addTo(map).bindPopup('<b>B — A2 AS(19) Hamm-Uentrop</b><br>Финиш, 51.69329, 7.96737');
 
