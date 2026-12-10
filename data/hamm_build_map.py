@@ -100,6 +100,7 @@ html = f'''<!DOCTYPE html>
   🟠 1–16: зоны мероприятий — в каждой всплывашке все действия по знакам<br>
   ⚠ 1–{len(corr)}: возможные помехи — знаки у примыканий (OSM, вне зон документа)<br>
   🔵 A — старт (порт, Kranstraße), B — финиш (A2 AS19)<br>
+  🛰 Слои: «Схема (OSM)» / «Спутник (Esri)» — переключаются в контроле слоёв<br>
   Две съездные зоны на A2: FR Bielefeld (разд. 2.2) и FR Dortmund (разд. 2.3)<br>
   ⇄ Кнопка направления: «Прямой» = демонтаж знаков (A→B), «Обратный» = монтаж знаков обратно (B→A)<br>
   <span style="color:#666">Источник: SETREO FWP 25-11-07 VS 1 (07.11.2025) №22035, OSM</span>
@@ -114,9 +115,12 @@ const zoneMarkers = [];
 let reversed = false;  // false = прямой ход (демонтаж знаков), true = обратный ход (монтаж)
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(routePts).pad(0.03));
-L.tileLayer('https://tile.openstreetmap.de/{{z}}/{{x}}/{{y}}.png', {{
+const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{{z}}/{{x}}/{{y}}.png', {{
   maxZoom: 18, attribution: '© OpenStreetMap (openstreetmap.de)'
 }}).addTo(map);
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+  maxZoom: 18, attribution: '© Esri World Imagery'
+}});
 L.polyline(routePts, {{color:'#0d3d78', weight:9, opacity:.25}}).addTo(map);
 L.polyline(routePts, {{color:'#1565c0', weight:5, opacity:.9}}).addTo(map);
 
@@ -150,7 +154,7 @@ corr.forEach(c => {{
   }}).addTo(corrGroup).bindPopup('<b>⚠ Возможная помеха №'+c.n+'</b><br>Знак у примыкания (данные OSM)<br>~'+c.dist+' м от оси маршрута'+(c.ramp?'<br><b>На съезде/рампе</b> — рядом с зоной документа':'')+'<br><span style="color:#888">В документе НЕ помечен — проверить визуально</span>', {{maxWidth:260}});
 }});
 corrGroup.addTo(map);
-L.control.layers(null, {{'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}}, {{collapsed: window.matchMedia('(max-width: 640px)').matches}}).addTo(map);
+L.control.layers({{'Схема (OSM)': osmLayer, 'Спутник (Esri)': satLayer}}, {{'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}}, {{collapsed: window.matchMedia('(max-width: 640px)').matches}}).addTo(map);
 
 // ---- reverse (return) route mode: same line, reversed driving direction, sign re-installation ----
 const dirBtn = L.control({{position:'bottomleft'}});
