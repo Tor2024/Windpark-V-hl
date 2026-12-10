@@ -112,6 +112,7 @@ const layersTab = document.createElement('button');
 layersTab.className = 'layers-tab';
 layersTab.id = 'layersTab';
 layersTab.textContent = '🗺 Слои';
+document.body.appendChild(layersTab);
 layersTab.addEventListener('click', () => {
   const open = layersCtrlEl.style.display !== 'none';
   layersCtrlEl.style.display = open ? 'none' : 'block';
