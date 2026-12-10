@@ -101,7 +101,7 @@ html = f'''<!DOCTYPE html>
   ⚠ 1–{len(corr)}: возможные помехи — знаки у примыканий (OSM, вне зон документа)<br>
   🔵 A — старт (порт, Kranstraße), B — финиш (A2 AS19)<br>
   Две съездные зоны на A2: FR Bielefeld (разд. 2.2) и FR Dortmund (разд. 2.3)<br>
-  ⇄ Кнопка «Обратный маршрут» — режим установки знаков обратно (от B к A, номера зон как в документе)<br>
+  ⇄ Кнопка направления: «Прямой» = демонтаж знаков (A→B), «Обратный» = монтаж знаков обратно (B→A)<br>
   <span style="color:#666">Источник: SETREO FWP 25-11-07 VS 1 (07.11.2025) №22035, OSM</span>
 </div>
 <div id="map"></div>
@@ -111,7 +111,7 @@ const zones = {zones_js};
 const corr = {corr_js};
 const routePts = route.coordinates.map(c => [c[1], c[0]]);
 const zoneMarkers = [];
-let reversed = false;  // must be declared before zone popups reference it
+let reversed = false;  // false = прямой ход (демонтаж знаков), true = обратный ход (монтаж)
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(routePts).pad(0.03));
 L.tileLayer('https://tile.openstreetmap.de/{{z}}/{{x}}/{{y}}.png', {{
@@ -126,9 +126,12 @@ zones.forEach(z => {{
   if (z.n === 1) {{ lat += 0.00045; lon += 0.00045; }}
   const acts = z.actions.map(a => '• ' + a).join('<br>');
   const ids = z.ids.length ? ' (п. ' + z.ids.join(', ') + ')' : '';
-  const popupHtml = z => '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
-    + (acts || 'без действий по знакам')
-    + (reversed ? '<br><span style="color:#e65100"><b>⇄ Обратный маршрут:</b> здесь установить знаки обратно</span>' : '');
+  const popupHtml = z => reversed
+    ? '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
+      + '<span style="color:#2e7d32"><b>⇄ Обратный маршрут (монтаж):</b> здесь установить знаки обратно</span>'
+    : '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
+      + '<span style="color:#b71c1c"><b>➡ Прямой маршрут (демонтаж):</b> здесь снять знаки</span><br>'
+      + (acts || 'без действий по знакам');
   const mk = L.marker([lat, lon], {{
     icon: L.divIcon({{className:'', html:'<div class="zone-icon">'+z.n+'</div>', iconSize:[24,24], iconAnchor:[12,12]}}),
     zIndexOffset: 1000
@@ -153,22 +156,22 @@ L.control.layers(null, {{'⚠ Возможные помехи — знаки (ж
 const dirBtn = L.control({{position:'bottomleft'}});
 dirBtn.onAdd = function() {{
   const d = L.DomUtil.create('div');
-  d.innerHTML = '<button id="dirBtn" style="background:#fff;border:0;border-radius:8px;padding:10px 16px;font:bold 14px Segoe UI,Arial;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;margin-left:8px">⇄ Обратный маршрут</button>';
+  d.innerHTML = '<button id="dirBtn" style="background:#fff;border:0;border-radius:8px;padding:10px 16px;font:bold 14px Segoe UI,Arial;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;margin-left:8px">➡ Прямой: демонтаж знаков (A→B)</button>';
   L.DomEvent.disableClickPropagation(d);
   return d;
 }};
 dirBtn.addTo(map);
 function setDir(rev) {{
   reversed = rev;
-  document.getElementById('dirBtn').textContent = rev ? '➡ Прямой маршрут (монтаж знаков)' : '⇄ Обратный маршрут (демонтаж)';
-  document.getElementById('dirBtn').style.background = rev ? '#fff3e0' : '#fff';
-  // A/B popups swap roles; zone popups get "install back" note
+  document.getElementById('dirBtn').textContent = rev ? '⇄ Обратный: монтаж знаков (B→A)' : '➡ Прямой: демонтаж знаков (A→B)';
+  document.getElementById('dirBtn').style.background = rev ? '#e8f5e9' : '#fff';
+  // A/B popups swap roles; zone popups switch demontage/montage
   aMarker.setPopupContent(rev
-    ? '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>⇄ ОБРАТНЫЙ: финиш — знаки устанавливаются здесь последними'
-    : '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>Старт, {A_LL[0]:.5f}, {A_LL[1]:.5f}');
+    ? '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>⇄ ОБРАТНЫЙ (монтаж): финиш — знаки устанавливаются здесь последними'
+    : '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>➡ ПРЯМОЙ (демонтаж): старт маршрута, {A_LL[0]:.5f}, {A_LL[1]:.5f}');
   bMarker.setPopupContent(rev
-    ? '<b>B — A2 AS(19) Hamm-Uentrop</b><br>⇄ ОБРАТНЫЙ: старт возврата — отсюда везём знаки обратно'
-    : '<b>B — A2 AS(19) Hamm-Uentrop</b><br>Финиш, {B_LL[0]:.5f}, {B_LL[1]:.5f}');
+    ? '<b>B — A2 AS(19) Hamm-Uentrop</b><br>⇄ ОБРАТНЫЙ (монтаж): старт возврата — отсюда везём знаки обратно'
+    : '<b>B — A2 AS(19) Hamm-Uentrop</b><br>➡ ПРЯМОЙ (демонтаж): финиш, {B_LL[0]:.5f}, {B_LL[1]:.5f}');
   zoneMarkers.forEach(mk => mk.setPopupContent(mk._popupHtml(mk._zone)));
 }}
 document.getElementById('dirBtn').addEventListener('click', () => setDir(!reversed));

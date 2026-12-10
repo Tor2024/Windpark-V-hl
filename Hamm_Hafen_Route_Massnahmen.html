@@ -43,7 +43,7 @@
   ⚠ 1–33: возможные помехи — знаки у примыканий (OSM, вне зон документа)<br>
   🔵 A — старт (порт, Kranstraße), B — финиш (A2 AS19)<br>
   Две съездные зоны на A2: FR Bielefeld (разд. 2.2) и FR Dortmund (разд. 2.3)<br>
-  ⇄ Кнопка «Обратный маршрут» — режим установки знаков обратно (от B к A, номера зон как в документе)<br>
+  ⇄ Кнопка направления: «Прямой» = демонтаж знаков (A→B), «Обратный» = монтаж знаков обратно (B→A)<br>
   <span style="color:#666">Источник: SETREO FWP 25-11-07 VS 1 (07.11.2025) №22035, OSM</span>
 </div>
 <div id="map"></div>
@@ -53,7 +53,7 @@ const zones = [{"lat": 51.687536, "lon": 7.942311, "n": 1, "title": "Hafen Hamm-
 const corr = [{"lat": 51.6868696, "lon": 7.9452959, "n": 1, "dist": 0, "ramp": true}, {"lat": 51.686587, "lon": 7.9462829, "n": 2, "dist": 0, "ramp": true}, {"lat": 51.6865163, "lon": 7.9465257, "n": 3, "dist": 9, "ramp": true}, {"lat": 51.6902854, "lon": 7.9500481, "n": 4, "dist": 37, "ramp": false}, {"lat": 51.6904006, "lon": 7.9498011, "n": 5, "dist": 16, "ramp": false}, {"lat": 51.6927322, "lon": 7.949871, "n": 6, "dist": 15, "ramp": false}, {"lat": 51.69275, "lon": 7.9500085, "n": 7, "dist": 6, "ramp": false}, {"lat": 51.6849265, "lon": 7.9719208, "n": 8, "dist": 11, "ramp": false}, {"lat": 51.6848451, "lon": 7.971603, "n": 9, "dist": 12, "ramp": false}, {"lat": 51.6762238, "lon": 7.9816331, "n": 10, "dist": 10, "ramp": false}, {"lat": 51.6707291, "lon": 7.9843793, "n": 11, "dist": 6, "ramp": false}, {"lat": 51.6689453, "lon": 7.9838394, "n": 12, "dist": 11, "ramp": false}, {"lat": 51.6672113, "lon": 7.9831936, "n": 13, "dist": 0, "ramp": false}, {"lat": 51.6649782, "lon": 7.9827068, "n": 14, "dist": 8, "ramp": false}, {"lat": 51.6648745, "lon": 7.9824149, "n": 15, "dist": 31, "ramp": false}, {"lat": 51.6642797, "lon": 7.9850022, "n": 16, "dist": 7, "ramp": false}, {"lat": 51.6623691, "lon": 7.9888751, "n": 17, "dist": 51, "ramp": false}, {"lat": 51.662729, "lon": 7.989691, "n": 18, "dist": 0, "ramp": false}, {"lat": 51.6627535, "lon": 7.9907897, "n": 19, "dist": 8, "ramp": false}, {"lat": 51.66173, "lon": 7.9962138, "n": 20, "dist": 12, "ramp": false}, {"lat": 51.661447, "lon": 7.99752, "n": 21, "dist": 13, "ramp": false}, {"lat": 51.6656753, "lon": 8.0351646, "n": 22, "dist": 49, "ramp": false}, {"lat": 51.6656208, "lon": 8.0346867, "n": 23, "dist": 16, "ramp": false}, {"lat": 51.66569, "lon": 8.0344857, "n": 24, "dist": 6, "ramp": false}, {"lat": 51.6657495, "lon": 8.0346053, "n": 25, "dist": 16, "ramp": false}, {"lat": 51.6683047, "lon": 8.028011, "n": 26, "dist": 24, "ramp": false}, {"lat": 51.6682352, "lon": 8.0277014, "n": 27, "dist": 5, "ramp": false}, {"lat": 51.6894025, "lon": 7.9881038, "n": 28, "dist": 13, "ramp": false}, {"lat": 51.6936178, "lon": 7.9727998, "n": 29, "dist": 26, "ramp": false}, {"lat": 51.6935804, "lon": 7.9724314, "n": 30, "dist": 6, "ramp": false}, {"lat": 51.6962926, "lon": 7.9705705, "n": 31, "dist": 68, "ramp": true}, {"lat": 51.6975033, "lon": 7.9722909, "n": 32, "dist": 247, "ramp": true}, {"lat": 51.6924269, "lon": 7.9663713, "n": 33, "dist": 118, "ramp": true}];
 const routePts = route.coordinates.map(c => [c[1], c[0]]);
 const zoneMarkers = [];
-let reversed = false;  // must be declared before zone popups reference it
+let reversed = false;  // false = прямой ход (демонтаж знаков), true = обратный ход (монтаж)
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(routePts).pad(0.03));
 L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
@@ -68,9 +68,12 @@ zones.forEach(z => {
   if (z.n === 1) { lat += 0.00045; lon += 0.00045; }
   const acts = z.actions.map(a => '• ' + a).join('<br>');
   const ids = z.ids.length ? ' (п. ' + z.ids.join(', ') + ')' : '';
-  const popupHtml = z => '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
-    + (acts || 'без действий по знакам')
-    + (reversed ? '<br><span style="color:#e65100"><b>⇄ Обратный маршрут:</b> здесь установить знаки обратно</span>' : '');
+  const popupHtml = z => reversed
+    ? '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
+      + '<span style="color:#2e7d32"><b>⇄ Обратный маршрут (монтаж):</b> здесь установить знаки обратно</span>'
+    : '<b>'+z.n+'. '+z.title+'</b> <span style="color:#888">'+z.pages+'</span><br>'+ids+'<br>'
+      + '<span style="color:#b71c1c"><b>➡ Прямой маршрут (демонтаж):</b> здесь снять знаки</span><br>'
+      + (acts || 'без действий по знакам');
   const mk = L.marker([lat, lon], {
     icon: L.divIcon({className:'', html:'<div class="zone-icon">'+z.n+'</div>', iconSize:[24,24], iconAnchor:[12,12]}),
     zIndexOffset: 1000
@@ -95,22 +98,22 @@ L.control.layers(null, {'⚠ Возможные помехи — знаки (ж�
 const dirBtn = L.control({position:'bottomleft'});
 dirBtn.onAdd = function() {
   const d = L.DomUtil.create('div');
-  d.innerHTML = '<button id="dirBtn" style="background:#fff;border:0;border-radius:8px;padding:10px 16px;font:bold 14px Segoe UI,Arial;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;margin-left:8px">⇄ Обратный маршрут</button>';
+  d.innerHTML = '<button id="dirBtn" style="background:#fff;border:0;border-radius:8px;padding:10px 16px;font:bold 14px Segoe UI,Arial;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;margin-left:8px">➡ Прямой: демонтаж знаков (A→B)</button>';
   L.DomEvent.disableClickPropagation(d);
   return d;
 };
 dirBtn.addTo(map);
 function setDir(rev) {
   reversed = rev;
-  document.getElementById('dirBtn').textContent = rev ? '➡ Прямой маршрут (монтаж знаков)' : '⇄ Обратный маршрут (демонтаж)';
-  document.getElementById('dirBtn').style.background = rev ? '#fff3e0' : '#fff';
-  // A/B popups swap roles; zone popups get "install back" note
+  document.getElementById('dirBtn').textContent = rev ? '⇄ Обратный: монтаж знаков (B→A)' : '➡ Прямой: демонтаж знаков (A→B)';
+  document.getElementById('dirBtn').style.background = rev ? '#e8f5e9' : '#fff';
+  // A/B popups swap roles; zone popups switch demontage/montage
   aMarker.setPopupContent(rev
-    ? '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>⇄ ОБРАТНЫЙ: финиш — знаки устанавливаются здесь последними'
-    : '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>Старт, 51.68756, 7.94232');
+    ? '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>⇄ ОБРАТНЫЙ (монтаж): финиш — знаки устанавливаются здесь последними'
+    : '<b>A — Hafen Hamm-Uentrop, Kranstraße</b><br>➡ ПРЯМОЙ (демонтаж): старт маршрута, 51.68756, 7.94232');
   bMarker.setPopupContent(rev
-    ? '<b>B — A2 AS(19) Hamm-Uentrop</b><br>⇄ ОБРАТНЫЙ: старт возврата — отсюда везём знаки обратно'
-    : '<b>B — A2 AS(19) Hamm-Uentrop</b><br>Финиш, 51.69329, 7.96737');
+    ? '<b>B — A2 AS(19) Hamm-Uentrop</b><br>⇄ ОБРАТНЫЙ (монтаж): старт возврата — отсюда везём знаки обратно'
+    : '<b>B — A2 AS(19) Hamm-Uentrop</b><br>➡ ПРЯМОЙ (демонтаж): финиш, 51.69329, 7.96737');
   zoneMarkers.forEach(mk => mk.setPopupContent(mk._popupHtml(mk._zone)));
 }
 document.getElementById('dirBtn').addEventListener('click', () => setDir(!reversed));
