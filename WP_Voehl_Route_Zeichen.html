@@ -167,10 +167,26 @@ followBtn.onAdd = function() {
   return d;
 };
 followBtn.addTo(map);
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (err) { /* denied or unsupported — silently ignore */ }
+}
+async function reAcquireWakeLock() {
+  if ('wakeLock' in navigator && wakeLock === null) await requestWakeLock();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') reAcquireWakeLock();
+});
 function startGeo() {
   if (geoStarted) return; geoStarted = true;
   if (!navigator.geolocation) { alert('Геолокация не поддерживается этим браузером'); return; }
   document.getElementById('geoBtn').textContent = '⏳ Запрос разрешения…';
+  requestWakeLock();  // keep the screen on while tracking (iOS 16.4+ Safari)
   navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:2000, timeout:15000});
 }
 function onPos(p) {
