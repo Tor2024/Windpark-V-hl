@@ -1,0 +1,162 @@
+[
+ {
+  "n": 1,
+  "lat": 51.687536,
+  "lon": 7.942311,
+  "pages": "p4",
+  "title": "Hafen Hamm-Uentrop, Kranstraße (Start)",
+  "m": "1",
+  "off_m": 2,
+  "idx": 0
+ },
+ {
+  "n": 2,
+  "lat": 51.687589,
+  "lon": 7.946943,
+  "pages": "p4–5",
+  "title": "Kranstraße/L667: links abbiegen, Gegenverkehr, VZ entfernen, Insel überfahren",
+  "m": "2,2a,2b",
+  "off_m": 0,
+  "idx": 14
+ },
+ {
+  "n": 3,
+  "lat": 51.691578,
+  "lon": 7.950215,
+  "pages": "p6",
+  "title": "L667 Bahnübergang BETRA (DB, 8–10 Wochen Vorlauf)",
+  "m": "3",
+  "off_m": 0,
+  "idx": 31
+ },
+ {
+  "n": 4,
+  "lat": 51.694283,
+  "lon": 7.949952,
+  "pages": "p6–7",
+  "title": "L667/L736: rechts abbiegen, VZ entfernen, Insel 10×2m",
+  "m": "4,4a,4b",
+  "off_m": 20,
+  "idx": 39
+ },
+ {
+  "n": 5,
+  "lat": 51.692642,
+  "lon": 7.95411,
+  "pages": "p8",
+  "title": "L736 Brücke (Höhe)",
+  "m": "5",
+  "off_m": 0,
+  "idx": 50
+ },
+ {
+  "n": 6,
+  "lat": 51.691404,
+  "lon": 7.957245,
+  "pages": "p8",
+  "title": "L736 Durchfahrtsverbot aufheben",
+  "m": "6",
+  "off_m": 0,
+  "idx": 58
+ },
+ {
+  "n": 7,
+  "lat": 51.67309,
+  "lon": 7.986199,
+  "pages": "p9–10",
+  "title": "L736 Bahnübergang BETRA (kein DB-Gleis), LSA entfernen, Fläche 28×5m",
+  "m": "7,7a,7b,7c",
+  "off_m": 0,
+  "idx": 99
+ },
+ {
+  "n": 8,
+  "lat": 51.663443,
+  "lon": 7.988267,
+  "pages": "p12–13",
+  "title": "L736: Baum entfernen, Geländer überschwenken, VZ entfernen",
+  "m": "8,8a,8b",
+  "off_m": 0,
+  "idx": 139
+ },
+ {
+  "n": 9,
+  "lat": 51.662756,
+  "lon": 7.99413,
+  "pages": "p13–15",
+  "title": "L736: VZ entfernen, Geländer",
+  "m": "9,9a,9b,9c,9d",
+  "off_m": 0,
+  "idx": 158
+ },
+ {
+  "n": 10,
+  "lat": 51.662232,
+  "lon": 8.000171,
+  "pages": "p15–20",
+  "title": "L736: VZ entfernen, Flächen 25×2m/12×1,5m/33×4m, Mast entfernen, Graben auffüllen",
+  "m": "10,10a,10b,10c,10d,10e",
+  "off_m": 0,
+  "idx": 178
+ },
+ {
+  "n": 11,
+  "lat": 51.660646,
+  "lon": 8.0145,
+  "pages": "p21–22",
+  "title": "L736 + Geländer",
+  "m": "11,11a,11b,11c,12",
+  "off_m": 0,
+  "idx": 198
+ },
+ {
+  "n": 12,
+  "lat": 51.661182,
+  "lon": 8.02565,
+  "pages": "p23",
+  "title": "L736 Oberleitung 7,80m, Lampe 7,00m",
+  "m": "13,13a,13b",
+  "off_m": 0,
+  "idx": 218
+ },
+ {
+  "n": 13,
+  "lat": 51.657995,
+  "lon": 8.032669,
+  "pages": "p23–24",
+  "title": "L736/B475: links abbiegen, Baum fällen, VZ+Baken entfernen, Zaun",
+  "m": "14,14a,14b",
+  "off_m": 0,
+  "idx": 231
+ },
+ {
+  "n": 14,
+  "lat": 51.682954,
+  "lon": 7.996038,
+  "pages": "p32",
+  "title": "B475 Brücke 4,75m, 100t beschränkt (A2 RiFa Süden)",
+  "m": "16",
+  "off_m": 0,
+  "idx": 339
+ },
+ {
+  "n": 15,
+  "lat": 51.694255,
+  "lon": 7.970898,
+  "pages": "p25–31",
+  "title": "Zufahrt A2 AS(19) FR Bielefeld: Gegenverkehr, Sperrung BAB-Abfahrt, Insel räumen/überfahren, LSA+VZ+LP entfernen, Schutzplanke überschwenken",
+  "m": "15,15a,15b,15c,15d,15e,15f,15g,15h",
+  "off_m": 0,
+  "idx": 395
+ },
+ {
+  "n": 16,
+  "lat": 51.695082,
+  "lon": 7.968516,
+  "pages": "p32–37",
+  "title": "Zufahrt A2 AS(19) FR Dortmund: LP im Innenbereich entfernen, VZ entfernen, Inseln 20×4m/24×2,5m, LP+Baken auf Insel, Sperrung BAB-Abfahrt, Schutzplanke überschwenken",
+  "m": "17,17a,17b,17c,17d,17e,17f,17g",
+  "off_m": 0,
+  "idx": 403
+ }
+]
