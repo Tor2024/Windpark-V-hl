@@ -134,6 +134,7 @@ zones.forEach(z => {{
     zIndexOffset: 1000
   }}).addTo(map).bindPopup(popupHtml(z), {{maxWidth:280}});
   mk._zone = z;
+  mk._popupHtml = popupHtml;  // share generator for reverse-mode refresh
   zoneMarkers.push(mk);
 }});
 
@@ -168,7 +169,7 @@ function setDir(rev) {{
   bMarker.setPopupContent(rev
     ? '<b>B — A2 AS(19) Hamm-Uentrop</b><br>⇄ ОБРАТНЫЙ: старт возврата — отсюда везём знаки обратно'
     : '<b>B — A2 AS(19) Hamm-Uentrop</b><br>Финиш, {B_LL[0]:.5f}, {B_LL[1]:.5f}');
-  zoneMarkers.forEach(mk => mk.setPopupContent(popupHtml(mk._zone)));
+  zoneMarkers.forEach(mk => mk.setPopupContent(mk._popupHtml(mk._zone)));
 }}
 document.getElementById('dirBtn').addEventListener('click', () => setDir(!reversed));
 
