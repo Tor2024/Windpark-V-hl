@@ -116,6 +116,7 @@ document.body.appendChild(layersTab);
 layersTab.addEventListener('click', () => {
   const open = layersCtrlEl.style.display !== 'none';
   layersCtrlEl.style.display = open ? 'none' : 'block';
+  if (!open) layersCtrlEl.classList.add('leaflet-control-layers-expanded');
   layersTab.textContent = open ? '🗺 Слои' : '✖ Слои';
 });
 
