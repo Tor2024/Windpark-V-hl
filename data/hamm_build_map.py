@@ -111,6 +111,7 @@ const zones = {zones_js};
 const corr = {corr_js};
 const routePts = route.coordinates.map(c => [c[1], c[0]]);
 const zoneMarkers = [];
+let reversed = false;  // must be declared before zone popups reference it
 const map = window.map = L.map('map');
 map.fitBounds(L.latLngBounds(routePts).pad(0.03));
 L.tileLayer('https://tile.openstreetmap.de/{{z}}/{{x}}/{{y}}.png', {{
@@ -148,7 +149,6 @@ corrGroup.addTo(map);
 L.control.layers(null, {{'⚠ Возможные помехи — знаки (жёлтые)': corrGroup}}, {{collapsed: window.matchMedia('(max-width: 640px)').matches}}).addTo(map);
 
 // ---- reverse (return) route mode: same line, reversed driving direction, sign re-installation ----
-let reversed = false;
 const dirBtn = L.control({{position:'bottomleft'}});
 dirBtn.onAdd = function() {{
   const d = L.DomUtil.create('div');
