@@ -26,6 +26,7 @@
   #btnUndo{background:#616161;flex:0 0 84px;min-height:64px;font:bold 13px Segoe UI}
   #counter{font-size:22px;font-weight:bold;display:block}
   #barHint{pointer-events:auto;color:#fff;font:12px Segoe UI;text-shadow:0 1px 3px rgba(0,0,0,.8);margin-top:6px;text-align:center}
+  #countPill{pointer-events:auto;display:flex;gap:10px;align-items:center;justify-content:center;background:rgba(27,94,32,.95);border-radius:14px;padding:10px 14px;margin-bottom:8px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
   /* ---- role picker overlay ---- */
   #rolePick{position:absolute;inset:0;z-index:2000;background:rgba(20,24,28,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;padding:20px;text-align:center}
   #rolePick h1{font-size:26px;margin:0 0 8px}
@@ -59,6 +60,12 @@
 </div>
 
 <div id="bar">
+  <div id="countPill" style="display:none">
+    <span style="font:bold 13px Segoe UI">Знаков снято:</span>
+    <span id="pillCount" style="font:bold 20px Segoe UI;min-width:34px;text-align:center;background:#fff;border-radius:8px;color:#1b5e20">1</span>
+    <button id="pillPlus" class="minibtn" style="background:#fff;color:#1b5e20;padding:8px 14px">+ ещё</button>
+    <button id="pillOk" class="minibtn" style="background:#1b5e20;color:#fff;padding:8px 16px">Готово</button>
+  </div>
   <div id="barIn">
     <button id="btnRemove" class="bigbtn" disabled><span id="counter">0</span>✂ СНЯТ ЗНАК</button>
     <button id="btnInstall" class="bigbtn" disabled>✅ УСТАНОВЛЕН</button>
@@ -253,6 +260,9 @@ setInterval(poll, 4000);
 /* ================= rendering ================= */
 function evIcon(e) {
   const installed = e.type==='installed';
+  const n = installed ? null : (e.count || 0);
+  if (n > 1) return L.divIcon({className:'', iconSize:[26,26],
+    html:`<div style="width:26px;height:26px;border-radius:50%;background:#c62828;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;font:bold 13px/22px Arial;text-align:center">${n}</div>`});
   return L.divIcon({className:'', iconSize:[20,20],
     html:`<div style="width:20px;height:20px;border-radius:50%;background:${installed?'#1565c0':'#e65100'};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;font:bold 11px/16px Arial;text-align:center">${installed?'✓':'✂'}</div>`});
 }
@@ -269,10 +279,10 @@ function render() {
   (state.events||[]).forEach(e => {
     if (e.lat==null) return;
     L.marker([e.lat, e.lon], {icon: evIcon(e)}).addTo(evLayer)
-      .bindPopup(`${e.type==='installed'?'✅ Установлен':'✂ Снят'} · ${new Date(e.ts).toLocaleTimeString('ru-RU')}${e.by? ' · '+e.by:''}`);
+      .bindPopup(`${e.type==='installed'?'✅ Установлен':(e.count>1 ? '✂ Снят · '+e.count+' зн.' : '✂ Снят')} · ${new Date(e.ts).toLocaleTimeString('ru-RU')}${e.by? ' · '+e.by:''}`);
   });
   // counters
-  removedCount = (state.events||[]).filter(e=>e.type==='removed' && e.sessionId===sessionId).length || (state.events||[]).filter(e=>e.type==='removed').length;
+  removedCount = (state.events||[]).filter(e=>e.type==='removed' && e.sessionId===sessionId).reduce((s,e)=>s+(e.count||1),0) || (state.events||[]).filter(e=>e.type==='removed').reduce((s,e)=>s+(e.count||1),0);
   document.getElementById('counter').textContent = removedCount;
   // button enablement by role
   const canRemove = role==='lead', canInstall = role==='close';
@@ -287,6 +297,18 @@ function render() {
 
 /* ================= actions ================= */
 function uuid() { return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+// sign-count picker: tapping ✂ increments a pending count (pill above the bar shows it);
+// event with that count is committed by «Готово» or automatically 4 s after the last tap
+let pendingRemoveCount = 0, pendingRemoveTimer = null;
+function commitRemove() {
+  if (!pendingRemoveCount) return;
+  const e = {id: uuid(), type:'removed', lat:lastPos[0], lon:lastPos[1], ts:Date.now(), sessionId, by:'ведущая', count: pendingRemoveCount};
+  undoStack.push(e); lastEventTs = e.ts;
+  pendingRemoveCount = 0;
+  const pill = document.getElementById('countPill'); if (pill) pill.style.display = 'none';
+  push({events:[e], position:{role:'lead', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
+  flush();
+}
 document.getElementById('btnRemove').addEventListener('click', () => {
   if (!lastPos) {
     // no GPS yet: actively re-request permission instead of a dead-end alert
@@ -298,10 +320,27 @@ document.getElementById('btnRemove').addEventListener('click', () => {
     document.getElementById('barHint').textContent = 'Ждём GPS… проверьте разрешение на геолокацию';
     return;
   }
-  const e = {id: uuid(), type:'removed', lat:lastPos[0], lon:lastPos[1], ts:Date.now(), sessionId, by:'ведущая'};
-  undoStack.push(e); lastEventTs = e.ts;
-  push({events:[e], position:{role:'lead', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
-  flush();
+  pendingRemoveCount++;
+  const pill = document.getElementById('countPill');
+  if (pill) {
+    pill.style.display = 'flex';
+    const cnt = document.getElementById('pillCount');
+    if (cnt) cnt.textContent = pendingRemoveCount;
+  }
+  clearTimeout(pendingRemoveTimer);
+  pendingRemoveTimer = setTimeout(commitRemove, 4000);  // auto-commit 4 s after last tap
+});
+// pill buttons: + ещё = one more sign at this spot; Готово = commit event with count
+document.getElementById('pillPlus').addEventListener('click', () => {
+  pendingRemoveCount++;
+  const cnt = document.getElementById('pillCount');
+  if (cnt) cnt.textContent = pendingRemoveCount;
+  clearTimeout(pendingRemoveTimer);
+  pendingRemoveTimer = setTimeout(commitRemove, 4000);
+});
+document.getElementById('pillOk').addEventListener('click', () => {
+  clearTimeout(pendingRemoveTimer);
+  commitRemove();
 });
 document.getElementById('btnInstall').addEventListener('click', () => {
   if (!lastPos) return alert('Нет GPS-позиции ещё');
