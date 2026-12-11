@@ -20,6 +20,9 @@
   #bar{position:absolute;left:0;right:0;bottom:0;z-index:1200;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.55) 40%);pointer-events:none}
   #barIn{pointer-events:auto;display:flex;gap:10px;align-items:stretch}
   .bigbtn{flex:1;border:0;border-radius:14px;padding:16px 10px;font:bold 17px Segoe UI,Arial;color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35);min-height:64px}
+  button{touch-action:manipulation}
+  .bigbtn,.minibtn,#pillPlus,#pillOk,#roleLead,#roleClose{touch-action:manipulation}
+  *{-webkit-tap-highlight-color:transparent}
   .bigbtn:active{transform:scale(.98)}
   #btnRemove{background:#2e7d32}#btnRemove:disabled{background:#9e9e9e}
   #btnInstall{background:#1565c0}#btnInstall:disabled{background:#9e9e9e}
@@ -398,10 +401,24 @@ function startSession(r, sid) {
   meMarker.setIcon(carIcon(r, null));
   setConn('off', 'подключение…');
   followMe = true;
+  requestWakeLock();
   // geolocation permission prompt: browsers require a user gesture context; calling getCurrentPosition right after a click works
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, {enableHighAccuracy:true, timeout:1000});
   poll(); flush();
 }
+// keep the screen awake during the shift (iOS 16.4+ Safari; needs user gesture — called from startSession)
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (err) { /* denied or unsupported */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && 'wakeLock' in navigator && wakeLock === null) requestWakeLock();
+});
 function promptSession(savedSid) {
   const inp = document.getElementById('sessInput');
   inp.value = savedSid || '';
