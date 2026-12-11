@@ -440,8 +440,8 @@ document.getElementById('btnUndo').addEventListener('click', () => {
     .sort((a,b) => b.ts - a.ts);
   const last = cand[0];
   if (!last) {
-    document.getElementById('barHint').textContent = '↩ Рядом (<100 м) нет ваших отметок — отменять нечего';
     render();
+    document.getElementById('barHint').textContent = '↩ Рядом (<100 м) нет ваших отметок — отменять нечего';
     return;
   }
   last.deleted = true;   // local: marker disappears for me immediately
@@ -449,8 +449,8 @@ document.getElementById('btnUndo').addEventListener('click', () => {
   const tomb = {id: last.id, deleted: true, ts: Date.now(), by: role==='lead'?'ведущая':'замыкающая'};
   push({events: {[last.id]: tomb}, position: {role, lat:lastPos[0], lon:lastPos[1], ts:Date.now()}});
   flush();
-  document.getElementById('barHint').textContent = '↩ Отметка «' + (last.type==='removed' ? 'снят' : 'установлен') + (last.count>1 ? ' · '+last.count+' зн.' : '') + '» отменена (здесь, рядом с машиной)';
   saveLocal(); render();
+  document.getElementById('barHint').textContent = '↩ Отметка «' + (last.type==='removed' ? 'снят' : 'установлен') + (last.count>1 ? ' · '+last.count+' зн.' : '') + '» отменена (здесь, рядом с машиной)';
 });
 setInterval(saveLocal, 5000);
 
