@@ -155,7 +155,7 @@ const otherMarker = L.marker([0,0], {icon: carIcon('close',null), zIndexOffset: 
 // convoy overtaking) the z900 marker hides the other one — a tooltip makes each car identifiable
 meMarker.bindTooltip('🚛 Ведущая', {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
 otherMarker.bindTooltip('🚙 Замыкающая', {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
-let trackLine = L.polyline([], {color:'#f57f17', weight:4, dashArray:'2 6', opacity:.85}).addTo(map);
+let trackLine = L.polyline([], {color:'#1565c0', weight:4, dashArray:'2 6', opacity:.85}).addTo(map);
 let evLayer = L.layerGroup().addTo(map);
 
 function bearing(a, b) {
