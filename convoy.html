@@ -157,8 +157,10 @@ const meMarker = L.marker([0,0], {icon: carIcon('lead',null), zIndexOffset: 900}
 const otherMarker = L.marker([0,0], {icon: carIcon('close',null), zIndexOffset: 800}).addTo(map);
 // permanent role labels above the cars: when both cars are close together (same phone test,
 // convoy overtaking) the z900 marker hides the other one — a tooltip makes each car identifiable
-meMarker.bindTooltip('🚛 Ведущая', {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
-otherMarker.bindTooltip('🚙 Замыкающая', {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
+// tooltips are role-aware: bound when the session starts (role is known only then);
+// render() keeps the partner label fresh («Нет связи» when stale). Static labels here were a bug:
+// the close page showed its own car as «Ведущая».
+function carLabel(r) { return r === 'lead' ? '🚛 Ведущая' : '🚙 Замыкающая'; }
 let trackLine = L.polyline([], {color:'#1565c0', weight:4, dashArray:'2 6', opacity:.85}).addTo(map);
 let evLayer = L.layerGroup().addTo(map);
 
@@ -323,7 +325,7 @@ function render() {
   if (other && other.lat) {
     const stale = other.ts && (Date.now() - other.ts > 60000);
     otherMarker.setLatLng([other.lat, other.lon]).setIcon(carIcon(otherRole, other.heading, stale));
-    otherMarker.setTooltipContent(stale ? '🚙 Нет связи (>1 мин)' : (otherRole==='lead'?'🚛 Ведущая':'🚙 Замыкающая'));
+    otherMarker.setTooltipContent(stale ? (otherRole==='lead' ? '🚛 Нет связи (>1 мин)' : '🚙 Нет связи (>1 мин)') : carLabel(otherRole));
   }
   // event pins: an installed event is drawn AT THE REMOVED SIGN's location (paired via ref),
   // so the orange ✂ pin visually turns into a blue ✓ at the same spot; unpaired installs draw at install point
@@ -491,6 +493,8 @@ function startSession(r, sid) {
   rp.style.display = 'none';
   document.getElementById('roleChip').textContent = (r==='lead' ? '🚛 Ведущая' : '🚙 Замыкающая') + ' · ' + sid;
   meMarker.setIcon(carIcon(r, null));
+  meMarker.bindTooltip(carLabel(r), {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
+  otherMarker.bindTooltip(carLabel(r==='lead'?'close':'lead'), {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
   setConn('off', 'подключение…');
   followMe = true;
   requestWakeLock();
