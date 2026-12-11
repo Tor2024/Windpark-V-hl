@@ -10,6 +10,9 @@
   html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif}
   #map{position:absolute;inset:0;background:#e8e4dc}
   .leaflet-top.leaflet-right .leaflet-control-layers{margin-top:10px}
+  /* zoom control must not hide under the top status bar (chips + route dropdown) */
+  .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:58px}
+  @media (max-width:640px){ .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:64px} }
   /* ---- top status bar ---- */
   #topbar{position:absolute;top:0;left:0;right:0;z-index:1200;display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:none}
   #roleChip,#connChip{pointer-events:auto;background:#fff;border-radius:20px;padding:6px 12px;font:bold 13px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;white-space:nowrap}
