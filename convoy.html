@@ -40,6 +40,8 @@
   #sessInput{width:200px;padding:12px;border-radius:10px;border:0;font:16px Segoe UI;text-align:center}
   #resumeRow{display:flex;gap:10px}
   .minibtn{border:0;border-radius:10px;padding:12px 18px;font:bold 14px Segoe UI;cursor:pointer}
+  /* permanent car role labels (both cars always identifiable, even when overlapping) */
+  .carLbl{background:rgba(38,50,56,.85);color:#fff;border:0;border-radius:10px;padding:3px 8px;font:bold 11px Segoe UI;box-shadow:none}
   @media (max-width:640px){
     .bigbtn{font-size:15px;min-height:58px;padding:12px 6px}
     #btnUndo{flex:0 0 64px;font-size:11px}
@@ -145,6 +147,10 @@ const carIcon = (role, heading) => L.divIcon({
 });
 const meMarker = L.marker([0,0], {icon: carIcon('lead',null), zIndexOffset: 900}).addTo(map);
 const otherMarker = L.marker([0,0], {icon: carIcon('close',null), zIndexOffset: 800}).addTo(map);
+// permanent role labels above the cars: when both cars are close together (same phone test,
+// convoy overtaking) the z900 marker hides the other one — a tooltip makes each car identifiable
+meMarker.bindTooltip('🚛 Ведущая', {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
+otherMarker.bindTooltip('🚙 Замыкающая', {permanent:true, direction:'top', offset:[0,-14], className:'carLbl'});
 let trackLine = L.polyline([], {color:'#f57f17', weight:4, dashArray:'2 6', opacity:.85}).addTo(map);
 let evLayer = L.layerGroup().addTo(map);
 
@@ -169,9 +175,16 @@ function onPos(p) {
   }
   if (role === 'lead') {
     const ts = Date.now();
-    state.track.push([ll[0], ll[1], ts]);
-    trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
-    push({ trackAppend: {['t'+ts]: [ll[0], ll[1], ts]}, position: {role:'lead', lat:ll[0], lon:ll[1], ts, heading} });
+    const prev = state.track.length ? state.track[state.track.length-1] : null;
+    // record a track point at most every ~2 s or 8 m of movement (GPS fires ~1 Hz;
+    // this keeps the trail dense but doesn't flood the queue while parked at a sign)
+    if (!prev || ts - prev[2] > 2000 || Math.hypot(ll[0]-prev[0], (ll[1]-prev[1])*0.6) > 8e-5) {
+      state.track.push([ll[0], ll[1], ts]);
+      trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
+      push({ trackAppend: {['t'+ts]: [ll[0], ll[1], ts]}, position: {role:'lead', lat:ll[0], lon:ll[1], ts, heading} });
+    } else {
+      push({ position: {role:'lead', lat:ll[0], lon:ll[1], ts, heading} });
+    }
   } else {
     push({ position: {role:'close', lat:ll[0], lon:ll[1], ts:Date.now(), heading} });
   }
@@ -221,21 +234,30 @@ function setConn(s, txt) { const d=document.getElementById('connDot'); d.classNa
 
 async function flush() {
   if (!sessionId || !queue.length) return;
-  const item = queue[0];
-  const body = {};
-  if (item.position) body.positions = { [item.position.role]: item.position };
-  if (item.trackAppend) body.track = item.trackAppend; // {'t'+ts:[lat,lon,ts]}
-  if (item.events) body.events = item.events;          // {id:{...}}
+  // Merge the WHOLE queue into per-subnode bodies. IMPORTANT: PATCH at the session level would
+  // REPLACE the entire track/events child nodes (shallow merge), wiping siblings — that is why the
+  // track collapsed to a straight line and event pins disappeared. PATCHing each subnode
+  // (positions/track/events) merges keys INSIDE the node without touching siblings.
+  const batch = queue.splice(0, 200);
+  const pos = {}, track = {}, events = {};
+  batch.forEach(item => {
+    if (item.position) pos[item.position.role] = item.position;
+    if (item.trackAppend) Object.assign(track, item.trackAppend);
+    if (item.events) Object.assign(events, item.events);
+  });
   try {
-    const r = await fetch(`${FB}/convoy/${encodeURIComponent(sessionId)}.json`, {
-      method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
-    });
-    if (!r.ok) throw new Error('http '+r.status);
-    queue.shift();
+    const base = `${FB}/convoy/${encodeURIComponent(sessionId)}`;
+    const opt = b => ({method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b)});
+    const jobs = [];
+    if (Object.keys(pos).length)    jobs.push(fetch(`${base}/positions.json`, opt(pos)));
+    if (Object.keys(track).length)  jobs.push(fetch(`${base}/track.json`, opt(track)));
+    if (Object.keys(events).length) jobs.push(fetch(`${base}/events.json`, opt(events)));
+    const rs = await Promise.all(jobs);
+    if (rs.some(r => !r.ok)) throw new Error('http ' + rs.map(r => r.status).join(','));
     lastSync = Date.now(); lastErr = null;
   } catch(e) {
     lastErr = e.message;
-    // keep item in queue — offline buffer; poll() is the single status source (no flicker)
+    queue.unshift(...batch);  // offline buffer: put the batch back at the front, retry next tick
   }
 }
 setInterval(flush, 3000);
@@ -265,6 +287,10 @@ async function poll() {
   } catch(e) { /* network hiccup — poll keeps previous state, no flicker */ }
 }
 setInterval(poll, 4000);
+// immediate sync when the app returns to foreground (after sleep, the queue may be long)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && sessionId) { flush(); poll(); }
+});
 
 /* ================= rendering ================= */
 function evIcon(e) {
@@ -281,7 +307,6 @@ function render() {
   const other = state.positions && state.positions[otherRole];
   if (other && other.lat) {
     otherMarker.setLatLng([other.lat, other.lon]).setIcon(carIcon(otherRole, other.heading));
-    otherMarker.bindTooltip(otherRole==='lead'?'Ведущая':'Замыкающая');
   }
   // event pins: an installed event is drawn AT THE REMOVED SIGN's location (paired via ref),
   // so the orange ✂ pin visually turns into a blue ✓ at the same spot; unpaired installs draw at install point
