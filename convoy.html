@@ -16,6 +16,27 @@
   @media (max-width:640px){ .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:64px} }
   .leaflet-bottom.leaflet-right .leaflet-control-attribution{max-width:60vw;font-size:10px;bottom:140px}
   @media (max-width:640px){ .leaflet-bottom.leaflet-right .leaflet-control-attribution{display:none} }
+  /* ---- night mode ---- */
+  #nightBtn{pointer-events:auto;background:#fff;border:0;border-radius:20px;padding:6px 12px;font:bold 13px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+  body.night{background:#12161c}
+  body.night #map{background:#0d1117}
+  body.night .leaflet-tile-pane{filter:brightness(.62) invert(.92) hue-rotate(185deg) saturate(.55) contrast(.92)}
+  body.night .leaflet-container{background:#0d1117}
+  body.night #roleChip,body.night #connChip,body.night #routeSel,body.night #nightBtn{background:#1e242c;color:#e8eaed}
+  body.night #nightBtn .nico::after{content:'☀'}
+  #nightBtn .nico::after{content:'🌙'}
+  body.night .leaflet-control-layers,body.night .leaflet-control-zoom a{background:#1e242c;color:#e8eaed}
+  body.night .leaflet-control-zoom a{border-color:#333}
+  body.night .leaflet-control-layers-expanded{color:#e8eaed}
+  body.night .leaflet-control-attribution{background:rgba(20,24,28,.85);color:#9aa0a6}
+  body.night .leaflet-control-attribution a{color:#8ab4f8}
+  body.night .leaflet-popup-content-wrapper,body.night .leaflet-popup-tip{background:#1e242c;color:#e8eaed}
+  body.night .leaflet-popup-content b{color:#fff}
+  body.night .carLbl{background:rgba(10,14,18,.9)}
+  body.night .leaflet-tooltip{background:#1e242c;color:#e8eaed;border:1px solid #333}
+  body.night .leaflet-tooltip-top:before{border-top-color:#333}
+  body.night #barHint{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+  body.night .bigbtn{box-shadow:0 3px 12px rgba(0,0,0,.6)}
   /* ---- top status bar ---- */
   #topbar{position:absolute;top:0;left:0;right:0;z-index:1200;display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:none;flex-wrap:wrap;max-width:100%}
   #roleChip,#connChip{pointer-events:auto;background:#fff;border-radius:20px;padding:6px 12px;font:bold 13px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -62,6 +83,7 @@
 <div id="topbar">
   <span id="roleChip">—</span>
   <span id="connChip"><span id="connDot"></span><span id="connTxt">…</span></span>
+  <button id="nightBtn" title="Ночной режим"><span class="nico"></span></button>
   <select id="routeSel">
     <option value="">— без маршрута —</option>
     <option value="hamm">Hamm 16,7 км</option>
@@ -246,6 +268,24 @@ map.on('moveend', () => { if (!followMe) showFollowBtn(); });
 /* ================= queue + sync (Firebase RTDB, zero Blob ops) ================= */
 const FB = 'https://convoy-234df-default-rtdb.europe-west1.firebasedatabase.app';
 function push(item) { queue.push(item); saveQueue(); }
+/* ---- night mode (persisted, applies to map tiles + UI) ---- */
+const LSN = 'convoy_night_v1';
+function applyNight(on) {
+  document.body.classList.toggle('night', on);
+  try { localStorage.setItem(LSN, on ? '1' : '0'); } catch(e){}
+}
+function initNight() {
+  let saved = null;
+  try { saved = localStorage.getItem(LSN); } catch(e){}
+  if (saved === null) {
+    saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? '1' : '0';
+  }
+  applyNight(saved === '1');
+  document.getElementById('nightBtn').addEventListener('click', () => {
+    applyNight(!document.body.classList.contains('night'));
+  });
+}
+initNight();
 function setConn(s, txt) { const d=document.getElementById('connDot'); d.className=s; document.getElementById('connTxt').textContent=txt; }
 
 let flushing = false;
