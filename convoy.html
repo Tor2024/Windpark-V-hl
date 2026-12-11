@@ -232,8 +232,11 @@ const FB = 'https://convoy-234df-default-rtdb.europe-west1.firebasedatabase.app'
 function push(item) { queue.push(item); }
 function setConn(s, txt) { const d=document.getElementById('connDot'); d.className=s; document.getElementById('connTxt').textContent=txt; }
 
+let flushing = false;
 async function flush() {
-  if (!sessionId || !queue.length) return;
+  if (!sessionId || !queue.length || flushing) return;
+  flushing = true;   // guard: btnInstall/btnRemove call flush() directly while the 3 s interval
+                     // may already be mid-flight — concurrent splices/PATCHes could interleave
   // Merge the WHOLE queue into per-subnode bodies. IMPORTANT: PATCH at the session level would
   // REPLACE the entire track/events child nodes (shallow merge), wiping siblings — that is why the
   // track collapsed to a straight line and event pins disappeared. PATCHing each subnode
@@ -258,6 +261,8 @@ async function flush() {
   } catch(e) {
     lastErr = e.message;
     queue.unshift(...batch);  // offline buffer: put the batch back at the front, retry next tick
+  } finally {
+    flushing = false;
   }
 }
 setInterval(flush, 3000);
@@ -390,16 +395,21 @@ document.getElementById('pillOk').addEventListener('click', () => {
 });
 document.getElementById('btnInstall').addEventListener('click', () => {
   if (!lastPos) return alert('Нет GPS-позиции ещё');
-  // pair with nearest un-installed 'removed' event
+  // pair with nearest UN-INSTALLED 'removed' event (stale state can already contain an install
+  // for a sign — without this check a second tap would create a duplicate id and overwrite)
+  const installedRefs = new Set((state.events||[]).filter(x=>x.type==='installed' && x.ref).map(x=>x.ref));
   let best=null, bd=1e9;
-  (state.events||[]).filter(e=>e.type==='removed').forEach(e => {
+  (state.events||[]).filter(e=>e.type==='removed' && !installedRefs.has(e.id)).forEach(e => {
     const d = Math.hypot(e.lat-lastPos[0], (e.lon-lastPos[1])*0.6);
     if (d < bd) { bd=d; best=e; }
   });
   const e = {id: best? ('i'+best.id) : uuid(), type:'installed', lat:lastPos[0], lon:lastPos[1], ts:Date.now(), sessionId, by:'замыкающая', ref: best?best.id:null};
   undoStack.push(e); lastEventTs = e.ts;
+  // add to LOCAL state immediately: if the user taps again before the next poll (4 s),
+  // the pairing filter above sees this install and targets the NEXT sign instead of re-pairing
+  state.events.push(e);
   push({events:{[e.id]:e}, position:{role:'close', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
-  flush();
+  flush(); render();
 });
 document.getElementById('btnUndo').addEventListener('click', () => {
   const last = undoStack.pop();
