@@ -267,6 +267,7 @@ map.on('moveend', () => { if (!followMe) showFollowBtn(); });
 
 /* ================= queue + sync (Firebase RTDB, zero Blob ops) ================= */
 const FB = 'https://convoy-234df-default-rtdb.europe-west1.firebasedatabase.app';
+let lastPollFail = 0;  // ts of last failed poll() — forces chip offline during outages
 function push(item) { queue.push(item); saveQueue(); }
 /* ---- night mode (persisted, applies to map tiles + UI) ---- */
 const LSN = 'convoy_night_v1';
@@ -346,8 +347,12 @@ async function poll() {
         setConn('off', 'офлайн — копим (' + queue.length + ') · посл. связь ' + (lastSync ? new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : '—'));
       }
       render();
-    } else setConn('err', 'ошибка связи');
-  } catch(e) { /* network hiccup — poll keeps previous state, no flicker */ }
+    } else { lastPollFail = Date.now(); setConn('err', 'ошибка связи'); }
+  } catch(e) {
+    // poll failed (offline / Firebase unreachable): remember the failure so the chip can go
+    // offline — otherwise lastSync stays fresh and the chip keeps showing live during outages
+    lastPollFail = Date.now();
+  }
 }
 setInterval(poll, 4000);
 // immediate sync when the app returns to foreground (after sleep, the queue may be long)
