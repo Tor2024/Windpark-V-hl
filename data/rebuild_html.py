@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Rebuild the HTML map file cleanly from v6 (alt, Kassel) + v7 (main, Kreuz Wünnenberg) data."""
 import io, json, math
 
@@ -128,7 +128,7 @@ const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{{z}}/{{x}}/{{y}}.pn
   maxZoom: 18, attribution: '© OpenStreetMap (openstreetmap.de)'
 }}).addTo(map);
 const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 18, attribution: '© Esri World Imagery'}});
-const satLabels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 19, opacity: 1}});
+const satLabels = L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{{z}}/{{y}}/{{x}}', {{maxZoom: 19, opacity: 1}});
 satLayer.on('add', () => satLabels.addTo(map));
 satLayer.on('remove', () => map.removeLayer(satLabels));
 
