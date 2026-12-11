@@ -352,6 +352,9 @@ async function poll() {
     // poll failed (offline / Firebase unreachable): remember the failure so the chip can go
     // offline — otherwise lastSync stays fresh and the chip keeps showing live during outages
     lastPollFail = Date.now();
+    // update the chip here too: during an outage the r.ok branch never runs, so without this
+    // the chip would keep its last «живое» text until the connection returns
+    setConn('off', 'офлайн — копим (' + queue.length + ') · посл. связь ' + (lastSync ? new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—'));
   }
 }
 setInterval(poll, 4000);
