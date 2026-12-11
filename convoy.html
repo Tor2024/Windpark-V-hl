@@ -73,7 +73,7 @@
   </div>
   <div id="barIn">
     <button id="btnRemove" class="bigbtn" disabled><span id="counter">0</span>✂ СНЯТ ЗНАК</button>
-    <button id="btnInstall" class="bigbtn" disabled>✅ УСТАНОВЛЕН</button>
+    <button id="btnInstall" class="bigbtn" disabled><span id="installCounter">✅ 0</span>✅ УСТАНОВЛЕН</button>
     <button id="btnUndo" class="bigbtn" disabled>↩ ОТМЕНА</button>
   </div>
   <div id="barHint"></div>
@@ -129,22 +129,26 @@ let role = null;            // 'lead' | 'close'
 let sessionId = null;
 let followMe = true;        // auto-center on my position like a navigator
 let state = {positions:{}, track:[], events:[], totalEvents:0};
-let queue = [];             // offline outbox: {position?, trackAppend?, events?}
+let queue = [];             // offline outbox: {position?, trackAppend?, events?} — persisted to localStorage
 let lastErr = null, lastSync = null;
-let undoStack = [];         // my recent event ids for undo (client-side only for UI)
+let undoStack = [];         // my recent events for undo (tombstone delete on server)
 let removedCount = 0;       // events of type 'removed' by me
 
 const LS = 'convoy_v1';
+const LSQ = 'convoy_queue_v1';
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({role, sessionId, removedCount, lastEventTs})); } catch(e){} }
+// offline queue persistence: without this, a page reload in a dead zone loses un-sent marks
+try { queue = JSON.parse(localStorage.getItem(LSQ)||'[]'); if (!Array.isArray(queue)) queue = []; } catch(e){ queue = []; }
+function saveQueue() { try { localStorage.setItem(LSQ, JSON.stringify(queue.slice(-300))); } catch(e){} }
 let lastEventTs = 0;
 try { const s = JSON.parse(localStorage.getItem(LS)||'null'); if (s) { lastEventTs = s.lastEventTs||0; } } catch(e){}
 
 /* ================= map markers ================= */
-const carIcon = (role, heading) => L.divIcon({
+const carIcon = (role, heading, stale) => L.divIcon({
   className: '', iconSize: [34,22], iconAnchor: [17,11],
   html: `<div style="transform:rotate(${heading==null?-90:heading-90}deg);transform-origin:center">
     <svg width="34" height="22" viewBox="0 0 34 22">
-      <rect x="3" y="4" width="26" height="14" rx="4" fill="${role==='lead'?'#fbc02d':'#4fc3f7'}" stroke="#263238" stroke-width="1.2"/>
+      <rect x="3" y="4" width="26" height="14" rx="4" fill="${stale?'#9e9e9e':(role==='lead'?'#fbc02d':'#4fc3f7')}" stroke="#263238" stroke-width="1.2"/>
       <path d="M27 4 L33 11 L27 18 Z" fill="#1565c0" stroke="#0d3d78" stroke-width=".8"/>
       <circle cx="10" cy="19" r="2.4" fill="#263238"/><circle cx="22" cy="19" r="2.4" fill="#263238"/>
     </svg></div>`
@@ -233,7 +237,7 @@ map.on('moveend', () => { if (!followMe) showFollowBtn(); });
 
 /* ================= queue + sync (Firebase RTDB, zero Blob ops) ================= */
 const FB = 'https://convoy-234df-default-rtdb.europe-west1.firebasedatabase.app';
-function push(item) { queue.push(item); }
+function push(item) { queue.push(item); saveQueue(); }
 function setConn(s, txt) { const d=document.getElementById('connDot'); d.className=s; document.getElementById('connTxt').textContent=txt; }
 
 let flushing = false;
@@ -262,9 +266,11 @@ async function flush() {
     const rs = await Promise.all(jobs);
     if (rs.some(r => !r.ok)) throw new Error('http ' + rs.map(r => r.status).join(','));
     lastSync = Date.now(); lastErr = null;
+    saveQueue();
   } catch(e) {
     lastErr = e.message;
     queue.unshift(...batch);  // offline buffer: put the batch back at the front, retry next tick
+    saveQueue();
   } finally {
     flushing = false;
   }
@@ -311,16 +317,18 @@ function evIcon(e) {
     html:`<div style="width:20px;height:20px;border-radius:50%;background:${installed?'#1565c0':'#e65100'};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;font:bold 11px/16px Arial;text-align:center">${installed?'✓':'✂'}</div>`});
 }
 function render() {
-  // other car position
+  // other car position + partner-offline detection (feature 4): stale >60 s → grey car + label
   const otherRole = role==='lead' ? 'close' : 'lead';
   const other = state.positions && state.positions[otherRole];
   if (other && other.lat) {
-    otherMarker.setLatLng([other.lat, other.lon]).setIcon(carIcon(otherRole, other.heading));
+    const stale = other.ts && (Date.now() - other.ts > 60000);
+    otherMarker.setLatLng([other.lat, other.lon]).setIcon(carIcon(otherRole, other.heading, stale));
+    otherMarker.setTooltipContent(stale ? '🚙 Нет связи (>1 мин)' : (otherRole==='lead'?'🚛 Ведущая':'🚙 Замыкающая'));
   }
   // event pins: an installed event is drawn AT THE REMOVED SIGN's location (paired via ref),
   // so the orange ✂ pin visually turns into a blue ✓ at the same spot; unpaired installs draw at install point
   evLayer.clearLayers();
-  const ev = state.events || [];
+  const ev = (state.events || []).filter(e => !e.deleted);
   const installedIds = new Set(ev.filter(x => x.type === 'installed' && x.ref).map(x => x.ref));
   ev.forEach(e => {
     if (e.lat == null) return;
@@ -337,8 +345,15 @@ function render() {
       .bindPopup(`${e.type==='installed'?'✅ Установлен':(e.count>1 ? '✂ Снят · '+e.count+' зн.' : '✂ Снят')} · ${new Date(e.ts).toLocaleTimeString('ru-RU')}${e.by? ' · '+e.by:''}`);
   });
   // counters
-  removedCount = (state.events||[]).filter(e=>e.type==='removed' && e.sessionId===sessionId).reduce((s,e)=>s+(e.count||1),0) || (state.events||[]).filter(e=>e.type==='removed').reduce((s,e)=>s+(e.count||1),0);
+  const evAll = (state.events||[]).filter(e=>!e.deleted);
+  removedCount = evAll.filter(e=>e.type==='removed' && e.sessionId===sessionId).reduce((s,e)=>s+(e.count||1),0) || evAll.filter(e=>e.type==='removed').reduce((s,e)=>s+(e.count||1),0);
   document.getElementById('counter').textContent = removedCount;
+  // install progress counter (feature 5): «Установлено: N из M» next to the remove counter
+  const remEvents = evAll.filter(e=>e.type==='removed');
+  const m = remEvents.reduce((s,e)=>s+(e.count||1),0);
+  const n = remEvents.filter(e=>installedIds.has(e.id)).reduce((s,e)=>s+(e.count||1),0);
+  const inst = document.getElementById('installCounter');
+  if (inst) inst.textContent = m ? `✅ ${n} из ${m}` : '✅ 0';
   // button enablement by role
   const canRemove = role==='lead', canInstall = role==='close';
   document.getElementById('btnRemove').disabled = !canRemove;
@@ -401,9 +416,9 @@ document.getElementById('btnInstall').addEventListener('click', () => {
   if (!lastPos) return alert('Нет GPS-позиции ещё');
   // pair with nearest UN-INSTALLED 'removed' event (stale state can already contain an install
   // for a sign — without this check a second tap would create a duplicate id and overwrite)
-  const installedRefs = new Set((state.events||[]).filter(x=>x.type==='installed' && x.ref).map(x=>x.ref));
+  const installedRefs = new Set((state.events||[]).filter(x=>x.type==='installed' && x.ref && !x.deleted).map(x=>x.ref));
   let best=null, bd=1e9;
-  (state.events||[]).filter(e=>e.type==='removed' && !installedRefs.has(e.id)).forEach(e => {
+  (state.events||[]).filter(e=>e.type==='removed' && !e.deleted && !installedRefs.has(e.id)).forEach(e => {
     const d = Math.hypot(e.lat-lastPos[0], (e.lon-lastPos[1])*0.6);
     if (d < bd) { bd=d; best=e; }
   });
@@ -416,18 +431,54 @@ document.getElementById('btnInstall').addEventListener('click', () => {
   flush(); render();
 });
 document.getElementById('btnUndo').addEventListener('click', () => {
-  const last = undoStack.pop();
-  if (last) document.getElementById('barHint').textContent = '↩ Отметка ' + (last.type==='removed'?'«снят»':'«установлен»') + ' не удаляется с сервера — сообщите напарнику';
+  if (!lastPos) return;
+  // honest undo: tombstone the LAST event committed NEAR THE CAR's CURRENT position (<100 m);
+  // events from other places are never touched — you can only cancel what you just marked here
+  const cand = (state.events||[])
+    .filter(e => !e.deleted && e.sessionId===sessionId && e.lat != null
+      && Math.hypot(e.lat-lastPos[0], (e.lon-lastPos[1])*0.6)*111000 < 100)
+    .sort((a,b) => b.ts - a.ts);
+  const last = cand[0];
+  if (!last) {
+    document.getElementById('barHint').textContent = '↩ Рядом (<100 м) нет ваших отметок — отменять нечего';
+    render();
+    return;
+  }
+  last.deleted = true;   // local: marker disappears for me immediately
+  undoStack = undoStack.filter(x => x.id !== last.id);
+  const tomb = {id: last.id, deleted: true, ts: Date.now(), by: role==='lead'?'ведущая':'замыкающая'};
+  push({events: {[last.id]: tomb}, position: {role, lat:lastPos[0], lon:lastPos[1], ts:Date.now()}});
+  flush();
+  document.getElementById('barHint').textContent = '↩ Отметка «' + (last.type==='removed' ? 'снят' : 'установлен') + (last.count>1 ? ' · '+last.count+' зн.' : '') + '» отменена (здесь, рядом с машиной)';
   saveLocal(); render();
 });
 setInterval(saveLocal, 5000);
 
-/* near-install highlight for closing car */
+/* near-install highlight for closing car + vibrate/sound alert (driver can't look at the screen) */
+let nearAlertOn = false;
+function nearBeep() {
+  try {
+    const ctx = nearBeep._c || (nearBeep._c = new (window.AudioContext || window.webkitAudioContext)());
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; o.type = 'sine';
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.45);
+  } catch(e) {}
+}
 function updateNearInstall() {
   if (role!=='close' || !lastPos) return;
-  const pending = (state.events||[]).filter(e=>e.type==='removed' && !(state.events||[]).some(i=>i.type==='installed' && i.ref===e.id));
+  const installedRefs = new Set((state.events||[]).filter(i=>i.type==='installed' && i.ref).map(i=>i.ref));
+  const pending = (state.events||[]).filter(e=>e.type==='removed' && !e.deleted && !installedRefs.has(e.id));
   const near = pending.find(e => Math.hypot(e.lat-lastPos[0], (e.lon-lastPos[1])*0.6)*111000 < 60);
   document.getElementById('btnInstall').textContent = near ? '✅ УСТАНОВЛЕН (знак рядом!)' : '✅ УСТАНОВЛЕН';
+  if (near && !nearAlertOn) {
+    nearAlertOn = true;
+    nearBeep();
+    if (navigator.vibrate) navigator.vibrate([300,120,300]);
+  } else if (!near && nearAlertOn) {
+    nearAlertOn = false;
+  }
 }
 
 /* ================= role pick ================= */
