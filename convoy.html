@@ -172,6 +172,7 @@ map.on('dragstart', () => { if (!programmatic) { followMe = false; showFollowBtn
 const followBtn = L.control({position:'bottomleft'});
 followBtn.onAdd = function() {
   const d = L.DomUtil.create('div');
+  d.style.marginBottom = '150px';  // sit above the bottom action bar + hint
   d.innerHTML = '<button id="followBtn" style="display:inline-block;background:#fff;border:0;border-radius:20px;padding:12px 18px;font:bold 14px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto">🎯 К машине</button>';
   L.DomEvent.disableClickPropagation(d);
   return d;
