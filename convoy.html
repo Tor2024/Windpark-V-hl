@@ -84,9 +84,9 @@ const ROUTES = {"hamm":{"title":"Hamm (Hafen \u2013 A2 AS19)","km":16.7,"geom":[
 const qs = new URLSearchParams(location.search);
 const map = window.map = L.map('map', {zoomControl: true});
 
-const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OSM'}).addTo(map);
-const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:18, attribution:'© Esri World Imagery'});
-L.control.layers({'Схема (OSM)': osmLayer, 'Спутник (Esri)': satLayer}, {}, {collapsed: window.matchMedia('(max-width: 640px)').matches}).addTo(map);
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:18, attribution:'© Esri World Imagery'}).addTo(map);
+const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OSM'});
+L.control.layers({'Спутник (Esri)': satLayer, 'Схема (OSM)': osmLayer}, {}, {collapsed: window.matchMedia('(max-width: 640px)').matches}).addTo(map);
 
 let routeLine = null;
 function setRoute(key) {
@@ -107,6 +107,7 @@ document.getElementById('routeSel').addEventListener('change', e => {
 /* ================= state ================= */
 let role = null;            // 'lead' | 'close'
 let sessionId = null;
+let followMe = true;        // auto-center on my position like a navigator
 let state = {positions:{}, track:[], events:[], totalEvents:0};
 let queue = [];             // offline outbox: {position?, trackAppend?, events?}
 let lastErr = null, lastSync = null;
@@ -147,6 +148,9 @@ function onPos(p) {
     : (lastPos ? bearing(lastPos, ll) : null);
   lastPos = ll;
   meMarker.setLatLng(ll).setIcon(carIcon(role, heading));
+  if (followMe) {
+    map.setView(ll, Math.max(map.getZoom(), 16), {animate: true});
+  }
   if (role === 'lead') {
     state.track.push([ll[0], ll[1], Date.now()]);
     trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
@@ -157,8 +161,30 @@ function onPos(p) {
   document.getElementById('barHint').textContent = `Точность ±${Math.round(p.coords.accuracy||0)} м`;
 }
 navigator.geolocation && navigator.geolocation.watchPosition(onPos, e=>{
-  document.getElementById('barHint').textContent = 'GPS: ' + (e.code===1?'нет разрешения':e.message);
+  document.getElementById('barHint').textContent = 'GPS: ' + (e.code===1?'нет разрешения — нажмите 🎯 и разрешите доступ':e.message);
 }, {enableHighAccuracy:true, maximumAge:2000, timeout:15000});
+
+/* follow/recenter button + drag cancels follow */
+map.on('dragstart zoomstart', () => { followMe = false; showFollowBtn(); });
+const followBtn = L.control({position:'bottomleft'});
+followBtn.onAdd = function() {
+  const d = L.DomUtil.create('div');
+  d.innerHTML = '<button id="followBtn" style="display:none;background:#fff;border:0;border-radius:20px;padding:12px 18px;font:bold 14px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto">🎯 К машине</button>';
+  L.DomEvent.disableClickPropagation(d);
+  return d;
+};
+followBtn.addTo(map);
+function showFollowBtn() {
+  const b = document.getElementById('followBtn');
+  if (b && !followMe) b.style.display = 'inline-block';
+}
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'followBtn') {
+    followMe = true;
+    e.target.style.display = 'none';
+    if (lastPos) map.setView(lastPos, Math.max(map.getZoom(), 16), {animate: true});
+  }
+});
 
 /* ================= queue + sync ================= */
 function push(item) { queue.push(item); }
@@ -285,6 +311,9 @@ function startSession(r, sid) {
   document.getElementById('roleChip').textContent = (r==='lead' ? '🚛 Ведущая' : '🚙 Замыкающая') + ' · ' + sid;
   meMarker.setIcon(carIcon(r, null));
   setConn('off', 'подключение…');
+  followMe = true;
+  // geolocation permission prompt: browsers require a user gesture context; calling getCurrentPosition right after a click works
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, {enableHighAccuracy:true, timeout:1000});
   poll(); flush();
 }
 function promptSession(savedSid) {
