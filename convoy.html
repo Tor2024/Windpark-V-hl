@@ -9,16 +9,19 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif}
   #map{position:absolute;inset:0;background:#e8e4dc}
-  .leaflet-top.leaflet-right .leaflet-control-layers{margin-top:10px}
+  .leaflet-top.leaflet-right .leaflet-control-layers{margin-top:58px}
+  @media (max-width:640px){ .leaflet-top.leaflet-right .leaflet-control-layers{margin-top:64px} }
   /* zoom control must not hide under the top status bar (chips + route dropdown) */
   .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:58px}
   @media (max-width:640px){ .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:64px} }
+  .leaflet-bottom.leaflet-right .leaflet-control-attribution{max-width:60vw;font-size:10px}
+  @media (max-width:640px){ .leaflet-bottom.leaflet-right .leaflet-control-attribution{display:none} }
   /* ---- top status bar ---- */
-  #topbar{position:absolute;top:0;left:0;right:0;z-index:1200;display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:none}
+  #topbar{position:absolute;top:0;left:0;right:0;z-index:1200;display:flex;gap:8px;align-items:center;padding:8px 10px;pointer-events:none;flex-wrap:wrap;max-width:100%}
   #roleChip,#connChip{pointer-events:auto;background:#fff;border-radius:20px;padding:6px 12px;font:bold 13px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;white-space:nowrap}
   #connDot{width:10px;height:10px;border-radius:50%;background:#9e9e9e;display:inline-block}
   #connDot.live{background:#2e7d32}#connDot.off{background:#f57c00}#connDot.err{background:#c62828}
-  #routeSel{pointer-events:auto;background:#fff;border-radius:20px;padding:6px 10px;font:13px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.25);border:0}
+  #routeSel{pointer-events:auto;background:#fff;border-radius:20px;padding:6px 10px;font:13px Segoe UI;box-shadow:0 2px 8px rgba(0,0,0,.25);border:0;max-width:40vw}
   /* ---- bottom action bar (big, mobile-first) ---- */
   #bar{position:absolute;left:0;right:0;bottom:0;z-index:1200;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.55) 40%);pointer-events:none}
   #barIn{pointer-events:auto;display:flex;gap:10px;align-items:stretch}
