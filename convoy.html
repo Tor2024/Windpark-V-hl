@@ -99,7 +99,7 @@ const map = window.map = L.map('map', {zoomControl: true});
 
 const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:18, attribution:'© Esri World Imagery'}).addTo(map);
 const satLabels = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{y}/{x}.png', {maxZoom:19, opacity:1});
-satLayer.on('add', () => satLabels.addTo(map));
+satLayer.on('add', () => satLabels.addTo(map).bringToFront());
 satLayer.on('remove', () => map.removeLayer(satLabels));
 const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© OSM'});
 L.control.layers({'Спутник (Esri)': satLayer, 'Схема (OSM)': osmLayer}, {}, {collapsed: window.matchMedia('(max-width: 640px)').matches}).addTo(map);

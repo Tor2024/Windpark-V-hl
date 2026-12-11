@@ -120,7 +120,7 @@ const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{{z}}/{{x}}/{{y}}.pn
 }}).addTo(map);
 const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{maxZoom: 18, attribution: '© Esri World Imagery'}});
 const satLabels = L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{{z}}/{{y}}/{{x}}.png', {{maxZoom: 19, opacity: 1}});
-satLayer.on('add', () => satLabels.addTo(map));
+satLayer.on('add', () => satLabels.addTo(map).bringToFront());
 satLayer.on('remove', () => map.removeLayer(satLabels));
 L.polyline(routePts, {{color:'#0d3d78', weight:9, opacity:.25}}).addTo(map);
 L.polyline(routePts, {{color:'#1565c0', weight:5, opacity:.9}}).addTo(map);
