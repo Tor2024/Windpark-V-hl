@@ -46,7 +46,7 @@ async function writeState(session, state) {
 export default async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const session = (url.searchParams.get('session') || '').trim();
-  if (!session || !/^[A-Za-z0-9_-]{4,64}$/.test(session)) {
+  if (!session || !/^[A-Za-z0-9_-]{1,64}$/.test(session)) {
     return json(res, 400, { error: 'bad session id' });
   }
 

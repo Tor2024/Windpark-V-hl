@@ -51,6 +51,7 @@
   <span id="roleChip">—</span>
   <span id="connChip"><span id="connDot"></span><span id="connTxt">…</span></span>
   <select id="routeSel">
+    <option value="">— без маршрута —</option>
     <option value="hamm">Hamm 16,7 км</option>
     <option value="wp">Windpark 46,4 км</option>
     <option value="enw">ENW 54,5 км</option>
@@ -91,12 +92,15 @@ L.control.layers({'Спутник (Esri)': satLayer, 'Схема (OSM)': osmLaye
 let routeLine = null;
 function setRoute(key) {
   if (routeLine) routeLine.remove();
+  routeLine = null;
+  if (!key || !ROUTES[key]) { map.setView([51, 10], 6); return; }  // no route = blank map, works anywhere
   const g = ROUTES[key].geom.map(p => [p[1], p[0]]);
   routeLine = L.polyline(g, {color:'#0d3d78', weight:6, opacity:.9}).addTo(map);
   map.fitBounds(routeLine.getBounds().pad(0.05));
 }
-setRoute(qs.get('route') || 'hamm');
-document.getElementById('routeSel').value = qs.get('route') || 'hamm';
+const routeOpt = qs.get('route') || '';
+if (ROUTES[routeOpt]) setRoute(routeOpt); else map.setView([51, 10], 6);
+document.getElementById('routeSel').value = ROUTES[routeOpt] ? routeOpt : '';
 document.getElementById('routeSel').addEventListener('change', e => {
   const k = e.target.value;
   const u = new URL(location); u.searchParams.set('route', k); u.searchParams.set('session', sessionId||'');
@@ -327,19 +331,18 @@ function startSession(r, sid) {
   poll(); flush();
 }
 function promptSession(savedSid) {
-  document.getElementById('sessInput').value = savedSid || '';
   const inp = document.getElementById('sessInput');
+  inp.value = savedSid || '';
+  if (!savedSid) inp.placeholder = 'ID смены (по умолчанию — дата)';
   inp.addEventListener('change', () => {});
-  return () => inp.value.trim();
+  return () => inp.value.trim() || new Date().toISOString().slice(0,10);  // default: today's date
 }
 const getSid = promptSession();
 document.getElementById('roleLead').addEventListener('click', () => {
-  const sid = getSid(); if (!sid) return alert('Введите ID смены');
-  startSession('lead', sid);
+  startSession('lead', getSid());  // empty input defaults to today's date
 });
 document.getElementById('roleClose').addEventListener('click', () => {
-  const sid = getSid(); if (!sid) return alert('Введите ID смены');
-  startSession('close', sid);
+  startSession('close', getSid());
 });
 // resume: prefill and show resume row if saved
 try {
