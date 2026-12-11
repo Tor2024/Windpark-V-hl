@@ -236,10 +236,14 @@ async function poll() {
       state.events = srv.events || [];
       trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
       lastSync = Date.now();
-      // single status source (poll): live if queue empty, offline-with-count if not
-      setConn(queue.length ? 'off' : 'live',
-        queue.length ? 'офлайн — копим (' + queue.length + ') · посл. синхр. ' + new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
-                     : 'живое · ' + new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+      // single status source (poll): 'live' when sync is fresh (<15s) even if queue still has items;
+      // 'офлайн — копим' only when flushes are failing/stale (data NOT reaching server)
+      const syncing = Date.now() - lastSync < 15000;
+      if (syncing) {
+        setConn('live', 'живое' + (queue.length ? ' · синхр. ' + queue.length : '') + ' · ' + new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+      } else {
+        setConn('off', 'офлайн — копим (' + queue.length + ') · посл. связь ' + (lastSync ? new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : '—'));
+      }
       render();
     } else setConn('err', 'ошибка сервера');
   } catch(e) { /* network hiccup — poll keeps previous state, no flicker */ }
