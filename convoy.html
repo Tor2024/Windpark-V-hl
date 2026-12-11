@@ -171,7 +171,8 @@ function onPos(p) {
   } else {
     push({ position: {role:'close', lat:ll[0], lon:ll[1], ts:Date.now(), heading} });
   }
-  document.getElementById('barHint').textContent = `Точность ±${Math.round(p.coords.accuracy||0)} м`;
+  // NOTE: no per-fix hint update here — the hint keeps its role instruction text (set in render());
+  // rewriting it with fluctuating accuracy made the bottom bar «прыгать»
 }
 navigator.geolocation && navigator.geolocation.watchPosition(onPos, e=>{
   document.getElementById('barHint').textContent = 'GPS: ' + (e.code===1?'нет разрешения — нажмите 🎯 и разрешите доступ':e.message);
@@ -180,6 +181,8 @@ navigator.geolocation && navigator.geolocation.watchPosition(onPos, e=>{
 /* follow/recenter button + drag cancels follow */
 let programmatic = false;   // setView from onPos must not cancel follow
 map.on('dragstart', () => { if (!programmatic) { followMe = false; showFollowBtn(); } });
+// manual zoom also cancels follow: without this, next GPS fix silently re-centers the view
+map.on('zoomstart', () => { if (!programmatic) { followMe = false; showFollowBtn(); } });
 const followBtn = L.control({position:'bottomleft'});
 followBtn.onAdd = function() {
   const d = L.DomUtil.create('div');
@@ -274,11 +277,23 @@ function render() {
     otherMarker.setLatLng([other.lat, other.lon]).setIcon(carIcon(otherRole, other.heading));
     otherMarker.bindTooltip(otherRole==='lead'?'Ведущая':'Замыкающая');
   }
-  // event pins
+  // event pins: an installed event is drawn AT THE REMOVED SIGN's location (paired via ref),
+  // so the orange ✂ pin visually turns into a blue ✓ at the same spot; unpaired installs draw at install point
   evLayer.clearLayers();
-  (state.events||[]).forEach(e => {
-    if (e.lat==null) return;
-    L.marker([e.lat, e.lon], {icon: evIcon(e)}).addTo(evLayer)
+  const ev = state.events || [];
+  const installedIds = new Set(ev.filter(x => x.type === 'installed' && x.ref).map(x => x.ref));
+  ev.forEach(e => {
+    if (e.lat == null) return;
+    if (e.type === 'installed' && e.ref) {
+      const rem = ev.find(x => x.id === e.ref);
+      if (rem && rem.lat != null) {
+        L.marker([rem.lat, rem.lon], {icon: evIcon(e), zIndexOffset: 700}).addTo(evLayer)
+          .bindPopup(`✅ Установлен · ${new Date(e.ts).toLocaleTimeString('ru-RU')}${e.by ? ' · ' + e.by : ''}`);
+        return;
+      }
+    }
+    if (e.type === 'removed' && installedIds.has(e.id)) return;  // paired removals: only the blue ✓ is drawn
+    L.marker([e.lat, e.lon], {icon: evIcon(e), zIndexOffset: 700}).addTo(evLayer)
       .bindPopup(`${e.type==='installed'?'✅ Установлен':(e.count>1 ? '✂ Снят · '+e.count+' зн.' : '✂ Снят')} · ${new Date(e.ts).toLocaleTimeString('ru-RU')}${e.by? ' · '+e.by:''}`);
   });
   // counters
