@@ -481,7 +481,17 @@ function updateNearInstall() {
   const installedRefs = new Set((state.events||[]).filter(i=>i.type==='installed' && i.ref).map(i=>i.ref));
   const pending = (state.events||[]).filter(e=>e.type==='removed' && !e.deleted && !installedRefs.has(e.id));
   const near = pending.find(e => Math.hypot(e.lat-lastPos[0], (e.lon-lastPos[1])*0.6)*111000 < 60);
-  document.getElementById('btnInstall').textContent = near ? '✅ УСТАНОВЛЕН (знак рядом!)' : '✅ УСТАНОВЛЕН';
+  // update only the label text AFTER the <span id="installCounter"> child —
+  // btnInstall.textContent = ... would wipe the span (child nodes destroyed)
+  const b = document.getElementById('btnInstall');
+  const span = document.getElementById('installCounter');
+  if (span) {
+    // remove all siblings after the span, then append fresh label text
+    while (span.nextSibling) span.nextSibling.remove();
+    span.after(document.createTextNode(near ? ' ✅ УСТАНОВЛЕН (знак рядом!)' : ' ✅ УСТАНОВЛЕН'));
+  } else {
+    b.textContent = near ? '✅ УСТАНОВЛЕН (знак рядом!)' : '✅ УСТАНОВЛЕН';
+  }
   if (near && !nearAlertOn) {
     nearAlertOn = true;
     nearBeep();
