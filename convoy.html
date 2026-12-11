@@ -506,7 +506,44 @@ function startSession(r, sid) {
   requestWakeLock();
   // geolocation permission prompt: browsers require a user gesture context; calling getCurrentPosition right after a click works
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, {enableHighAccuracy:true, timeout:1000});
+  metaStamp(sessionId);   // grill Q2: mark session created, enable 30-day cleanup
+  cleanupOldSessions();   // fire-and-forget
   poll(); flush();
+}
+
+/* ==== session meta + 30-day auto-delete (grill-me Q2) ====
+   RTDB PATCH replaces the whole child node, so meta is written once per NEW session only:
+   we check first with a shallow GET. */
+const RETENTION_MS = 30*24*3600*1000;
+async function metaStamp(sid) {
+  try {
+    const r = await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '/meta.json');
+    if (r.ok && (await r.json()) == null) {
+      await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '/meta.json',
+        {method:'PUT', body: JSON.stringify({created: Date.now()})});
+    }
+  } catch(e) { /* non-fatal */ }
+}
+async function cleanupOldSessions() {
+  try {
+    const r = await fetch(FB + '/convoy.json?shallow=true');
+    if (!r.ok) return;
+    const list = await r.json() || {};
+    const cutoff = Date.now() - RETENTION_MS;
+    let deleted = 0;
+    for (const sid of Object.keys(list)) {
+      if (deleted >= 5) break;                    // cap work per session start
+      try {
+        const m = await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '/meta.json');
+        if (!m.ok) continue;
+        const meta = await m.json();
+        if (meta && meta.created && meta.created < cutoff) {
+          await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '.json', {method:'DELETE'});
+          deleted++;
+        }
+      } catch(e) { /* skip this session */ }
+    }
+  } catch(e) { /* non-fatal */ }
 }
 // keep the screen awake during the shift (iOS 16.4+ Safari; needs user gesture — called from startSession)
 let wakeLock = null;
@@ -526,7 +563,7 @@ function promptSession(savedSid) {
   inp.value = savedSid || '';
   if (!savedSid) inp.placeholder = 'ID смены (по умолчанию — дата)';
   inp.addEventListener('change', () => {});
-  return () => inp.value.trim() || new Date().toISOString().slice(0,10);  // default: today's date
+  return () => inp.value.trim() || (new Date().toISOString().slice(0,10) + '-' + Math.random().toString(36).slice(2,6));  // default: date + random suffix (grill Q1)
 }
 const getSid = promptSession();
 document.getElementById('roleLead').addEventListener('click', () => {
