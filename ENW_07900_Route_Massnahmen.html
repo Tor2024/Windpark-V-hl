@@ -60,8 +60,9 @@ const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
 }).addTo(map);
 const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 18, attribution: '© Esri World Imagery'});
 const satLabels = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, opacity: 1});
-satLayer.on('add', () => satLabels.addTo(map).bringToFront());
-satLayer.on('remove', () => map.removeLayer(satLabels));
+const satTransport = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, opacity:1});
+satLayer.on('add', () => { satLabels.addTo(map).bringToFront(); satTransport.addTo(map).bringToFront(); });
+satLayer.on('remove', () => { map.removeLayer(satLabels); map.removeLayer(satTransport); });
 L.polyline(routePts, {color:'#0d3d78', weight:9, opacity:.25}).addTo(map);
 L.polyline(routePts, {color:'#1565c0', weight:5, opacity:.9}).addTo(map);
 
