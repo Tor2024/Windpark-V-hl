@@ -165,9 +165,10 @@ function onPos(p) {
     setTimeout(() => { programmatic = false; }, 700);
   }
   if (role === 'lead') {
-    state.track.push([ll[0], ll[1], Date.now()]);
+    const ts = Date.now();
+    state.track.push([ll[0], ll[1], ts]);
     trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
-    push({ trackAppend: [[ll[0], ll[1], Date.now()]], position: {role:'lead', lat:ll[0], lon:ll[1], ts:Date.now(), heading} });
+    push({ trackAppend: {['t'+ts]: [ll[0], ll[1], ts]}, position: {role:'lead', lat:ll[0], lon:ll[1], ts, heading} });
   } else {
     push({ position: {role:'close', lat:ll[0], lon:ll[1], ts:Date.now(), heading} });
   }
@@ -210,25 +211,28 @@ document.addEventListener('click', e => {
 // keep button visible whenever follow is off (e.g. after user interaction)
 map.on('moveend', () => { if (!followMe) showFollowBtn(); });
 
-/* ================= queue + sync ================= */
+/* ================= queue + sync (Firebase RTDB, zero Blob ops) ================= */
+const FB = 'https://convoy-234df-default-rtdb.europe-west1.firebasedatabase.app';
 function push(item) { queue.push(item); }
 function setConn(s, txt) { const d=document.getElementById('connDot'); d.className=s; document.getElementById('connTxt').textContent=txt; }
 
 async function flush() {
   if (!sessionId || !queue.length) return;
-  const batch = queue; // optimistic
+  const item = queue[0];
+  const body = {};
+  if (item.position) body.positions = { [item.position.role]: item.position };
+  if (item.trackAppend) body.track = item.trackAppend; // {'t'+ts:[lat,lon,ts]}
+  if (item.events) body.events = item.events;          // {id:{...}}
   try {
-    const r = await fetch(`/api/convoy?session=${encodeURIComponent(sessionId)}`, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(batch[0])
+    const r = await fetch(`${FB}/convoy/${encodeURIComponent(sessionId)}.json`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
     });
     if (!r.ok) throw new Error('http '+r.status);
-    state = await r.json();
     queue.shift();
     lastSync = Date.now(); lastErr = null;
-    render();  // chip updated by poll() (single status source) — no flicker
   } catch(e) {
     lastErr = e.message;
-    // don't overwrite chip here — poll() is the single status source (prevents live<->offline flicker)
+    // keep item in queue — offline buffer; poll() is the single status source (no flicker)
   }
 }
 setInterval(flush, 3000);
@@ -237,13 +241,12 @@ window.addEventListener('online', flush);
 async function poll() {
   if (!sessionId) return;
   try {
-    const r = await fetch(`/api/convoy?session=${encodeURIComponent(sessionId)}&_=${Date.now()}`);
+    const r = await fetch(`${FB}/convoy/${encodeURIComponent(sessionId)}.json`);
     if (r.ok) {
-      const srv = await r.json();
-      // merge server events into local view (server is truth for events/other position)
+      const srv = await r.json() || {};
       state.positions = srv.positions || {};
-      state.track = srv.track || [];
-      state.events = srv.events || [];
+      state.track = srv.track ? Object.values(srv.track).sort((a,b)=>a[2]-b[2]) : [];
+      state.events = srv.events ? Object.values(srv.events) : [];
       trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
       lastSync = Date.now();
       // single status source (poll): 'live' when sync is fresh (<15s) even if queue still has items;
@@ -255,7 +258,7 @@ async function poll() {
         setConn('off', 'офлайн — копим (' + queue.length + ') · посл. связь ' + (lastSync ? new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : '—'));
       }
       render();
-    } else setConn('err', 'ошибка сервера');
+    } else setConn('err', 'ошибка связи');
   } catch(e) { /* network hiccup — poll keeps previous state, no flicker */ }
 }
 setInterval(poll, 4000);
@@ -321,7 +324,7 @@ function commitRemove() {
   undoStack.push(e); lastEventTs = e.ts;
   pendingRemoveCount = 0;
   const pill = document.getElementById('countPill'); if (pill) pill.style.display = 'none';
-  push({events:[e], position:{role:'lead', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
+  push({events:{[e.id]:e}, position:{role:'lead', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
   flush();
 }
 document.getElementById('btnRemove').addEventListener('click', () => {
@@ -367,7 +370,7 @@ document.getElementById('btnInstall').addEventListener('click', () => {
   });
   const e = {id: best? ('i'+best.id) : uuid(), type:'installed', lat:lastPos[0], lon:lastPos[1], ts:Date.now(), sessionId, by:'замыкающая', ref: best?best.id:null};
   undoStack.push(e); lastEventTs = e.ts;
-  push({events:[e], position:{role:'close', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
+  push({events:{[e.id]:e}, position:{role:'close', lat:lastPos[0], lon:lastPos[1], ts:e.ts}});
   flush();
 });
 document.getElementById('btnUndo').addEventListener('click', () => {
