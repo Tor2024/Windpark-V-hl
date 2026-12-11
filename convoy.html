@@ -340,7 +340,7 @@ async function poll() {
       lastSync = Date.now();
       // single status source (poll): 'live' when sync is fresh (<15s) even if queue still has items;
       // 'офлайн — копим' only when flushes are failing/stale (data NOT reaching server)
-      const syncing = Date.now() - lastSync < 15000;
+      const syncing = Date.now() - lastSync < 15000 && Date.now() - (lastPollFail||0) > 15000;
       if (syncing) {
         setConn('live', 'живое' + (queue.length ? ' · синхр. ' + queue.length : '') + ' · ' + new Date(lastSync).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
       } else {
