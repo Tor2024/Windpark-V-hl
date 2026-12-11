@@ -57,7 +57,11 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     let body;
-    try { body = await req.json(); } catch { return json(res, 400, { error: 'bad json' }); }
+    try {
+      const raw = [];
+      for await (const chunk of req) raw.push(chunk);
+      body = JSON.parse(Buffer.concat(raw).toString('utf8'));
+    } catch { return json(res, 400, { error: 'bad json' }); }
 
     const prev = (await readState(session)) || { positions: {}, track: [], events: [], totalEvents: 0 };
 
