@@ -446,7 +446,9 @@ document.getElementById('btnUndo').addEventListener('click', () => {
   }
   last.deleted = true;   // local: marker disappears for me immediately
   undoStack = undoStack.filter(x => x.id !== last.id);
-  const tomb = {id: last.id, deleted: true, ts: Date.now(), by: role==='lead'?'ведущая':'замыкающая'};
+  // IMPORTANT: send the FULL event with deleted:true — a PATCH at events.json replaces the whole
+  // child node, so a bare {deleted:true} tombstone would wipe type/count/lat/lon from the server
+  const tomb = Object.assign({}, last, {deleted: true, ts: Date.now(), by: role==='lead'?'ведущая':'замыкающая'});
   push({events: {[last.id]: tomb}, position: {role, lat:lastPos[0], lon:lastPos[1], ts:Date.now()}});
   flush();
   saveLocal(); render();
