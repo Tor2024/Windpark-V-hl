@@ -1,7 +1,7 @@
 // CONVOY state API — GET ?session=ID returns state, POST merges events/track/positions.
 // State is stored as a single JSON blob per session: convoy/{session}.json
 // Last-writer-wins per field group: events merged by id (never deleted), track appended, positions replaced.
-import { put, head } from '@vercel/blob';
+import { put, list } from '@vercel/blob';
 
 export const config = { runtime: 'nodejs' };
 
@@ -17,12 +17,15 @@ function json(res, status, obj) {
 
 async function readState(session) {
   try {
-    const meta = await head(`convoy/${session}.json`);
-    const r = await fetch(meta.url, { cache: 'no-store' });
+    // list() does NOT throw for a missing blob (returns empty blobs array) —
+    // head() throws BlobNotFoundError which is unreliable to catch across runtimes.
+    const listing = await list({ prefix: `convoy/${session}.json`, limit: 1 });
+    if (!listing.blobs || listing.blobs.length === 0) return null;
+    const r = await fetch(listing.blobs[0].url, { cache: 'no-store' });
     if (!r.ok) return null;
     return await r.json();
   } catch (e) {
-    if (e && (e.name === 'BlobNotFoundError' || /not found/i.test(String(e.message)))) return null;
+    if (e && (e.name === 'BlobNotFoundError' || /not found|does not exist/i.test(String(e.message)))) return null;
     throw e;
   }
 }
