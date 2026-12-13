@@ -780,7 +780,7 @@ function startSession(r, sid) {
 /* ==== session meta + 30-day auto-delete (grill-me Q2) ====
    RTDB PATCH replaces the whole child node, so meta is written once per NEW session only:
    we check first with a shallow GET. */
-const RETENTION_MS = 30*24*3600*1000;
+const RETENTION_MS = 72*3600*1000;  // sessions auto-delete 72 h after creation
 async function metaStamp(sid) {
   try {
     const r = await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '/meta.json');

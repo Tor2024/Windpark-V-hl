@@ -660,12 +660,13 @@ async function startSession(sid) {
   requestWakeLock();
   try { const m = cacheMeta(); if (!m.since) { m.since = Date.now(); setCacheMeta(m); } checkCacheRetention(); } catch(e){}
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{}, ()=>{}, {enableHighAccuracy:true, timeout:1000});
-  // 30-day session meta stamp (same as convoy)
+  // 72-hour session meta stamp + cleanup of expired sessions (same as convoy)
   try {
     const r0 = await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '/meta.json');
     if (r0.ok && (await r0.json()) == null) {
       await fetch(FB + '/convoy/' + encodeURIComponent(sid) + '/meta.json', {method:'PUT', body: JSON.stringify({created: Date.now(), mode:'solo'})});
     }
+    cleanupOldSessions();
   } catch(e){}
   poll(); flush();
   // start in build mode (route first)
@@ -683,6 +684,25 @@ async function requestWakeLock() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { if ('wakeLock' in navigator && wakeLock === null) requestWakeLock(); flush(); poll(); }
 });
+
+// 72 h auto-delete of expired sessions (fire-and-forget, capped)
+const RETENTION_MS = 72*3600*1000;
+async function cleanupOldSessions() {
+  try {
+    const ls = await (await fetch(FB + '/convoy.json?shallow=true')).json() || {};
+    let n = 0;
+    for (const s of Object.keys(ls)) {
+      if (n >= 5) break;
+      const mr = await fetch(FB + '/convoy/' + encodeURIComponent(s) + '/meta.json');
+      if (!mr.ok) continue;
+      const meta = await mr.json();
+      if (meta && meta.created && Date.now() - meta.created > RETENTION_MS) {
+        await fetch(FB + '/convoy/' + encodeURIComponent(s) + '.json', {method:'DELETE'});
+        n++;
+      }
+    }
+  } catch(e) { /* non-fatal */ }
+}
 function promptSession(savedSid) {
   const inp = document.getElementById('sessInput');
   inp.value = savedSid || '';
