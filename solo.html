@@ -497,8 +497,9 @@ async function poll() {
       const srv = await r.json() || {};
       state.track = srv.track ? Object.values(srv.track).sort((a,b)=>a[2]-b[2]) : [];
       state.events = srv.events ? Object.values(srv.events) : [];
-      if (srv.route && srv.route.pts && !soloRoute) {
-        // resumed session: restore route
+      if (srv.route && srv.route.pts && !soloRoute && !buildMode && !snapping) {
+        // resumed session: restore route — BUT never while the user is building/editing a new one
+        // (btnRouteEdit nulls soloRoute; without the buildMode guard poll re-restored the old route and closed the editor after 2-3 s)
         soloRoute = {pts: srv.route.pts, km: srv.route.km||0, waypoints: srv.route.wps||[]};
         fetchSpeedLimits(soloRoute.pts);
         soloRoute.line = L.polyline(srv.route.pts, {color:'#0d3d78', weight:5, opacity:.9}).addTo(map);
