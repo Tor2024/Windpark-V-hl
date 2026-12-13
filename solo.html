@@ -256,11 +256,25 @@ function setBuildMode(on) {
   document.getElementById('btnAddPt').style.display = routeFixed ? 'none' : 'inline-block';
   document.getElementById('btnUndoPt').style.display = routeFixed ? 'none' : 'inline-block';
 }
+function distM(a, b) {
+  return Math.hypot((a[0]-b[0])*111000, (a[1]-b[1])*111000*0.75);
+}
+let fixedMarkers = L.layerGroup().addTo(map);  // waypoint dots visible along the fixed blue line
+function markerStyle(pts, i) {
+  // red when duplicate of the previous waypoint (<40 m), else green
+  const isDup = i > 0 && distM(pts[i], pts[i-1]) < 40;
+  return {radius:6, color: isDup ? '#c62828' : '#2e7d32', fillColor: isDup ? '#ef5350' : '#4caf50', fillOpacity:1, weight:2};
+}
+function drawFixedMarkers() {
+  fixedMarkers.clearLayers();
+  const wps = soloRoute && soloRoute.waypoints ? soloRoute.waypoints : [];
+  wps.forEach((ll, i) => { fixedMarkers.addLayer(L.circleMarker(ll, markerStyle(wps, i))); });
+}
 function redrawEdit() {
   routeEditLine.setLatLngs(waypoints);
   routeMarkers.forEach(m => map.removeLayer(m)); routeMarkers = [];
   waypoints.forEach((ll, i) => {
-    const m = L.circleMarker(ll, {radius:6, color:'#2e7d32', fillColor:'#4caf50', fillOpacity:1, weight:2}).addTo(map);
+    const m = L.circleMarker(ll, markerStyle(waypoints, i)).addTo(map);
     routeMarkers.push(m);
   });
 }
@@ -286,6 +300,7 @@ async function finalizeRoute() {
   if (soloRoute.line) map.removeLayer(soloRoute.line);
   soloRoute.line = L.polyline(res.pts, {color:'#0d3d78', weight:5, opacity:.9}).addTo(map);
   routeEditLine.setLatLngs([]); routeMarkers.forEach(m => map.removeLayer(m)); routeMarkers = [];
+  drawFixedMarkers();  // waypoint dots stay visible along the fixed blue line
   routeFixed = true;
   setBuildMode(false);
   document.getElementById('buildHint').textContent = 'Маршрут ' + (res.km ? res.km.toFixed(1) + ' км. ' : '') + 'Можно снимать знаки. ✏ Маршрут — добавить точки.';
@@ -299,7 +314,13 @@ document.getElementById('btnAddPt').addEventListener('click', () => {
   if (routeFixed) return;
   document.getElementById('buildHint').textContent = 'Коснитесь карты в точке поворота/перекрёстка';
   map.once('click', e => {
-    waypoints.push([e.latlng.lat, e.latlng.lng]);
+    const ll = [e.latlng.lat, e.latlng.lng];
+    if (waypoints.length && distM(waypoints[waypoints.length-1], ll) < 40) {
+      // dedupe guard: accidental double-tap would create a backtrack loop after OSRM snap
+      document.getElementById('buildHint').textContent = 'Точка ближе 40 м к предыдущей — не добавлена. «+ Точка» и коснитесь карты дальше.';
+      return;
+    }
+    waypoints.push(ll);
     redrawEdit();
     document.getElementById('buildHint').textContent = 'Точек: ' + waypoints.length + '. «+ Точка» — следующая, «Готово» — построить.';
   });
@@ -310,6 +331,7 @@ document.getElementById('btnUndoPt').addEventListener('click', () => {
 document.getElementById('btnRouteDone').addEventListener('click', finalizeRoute);
 document.getElementById('btnRouteEdit').addEventListener('click', () => {
   routeFixed = false; soloRoute = null;
+  fixedMarkers.clearLayers();  // edit markers take over
   if (soloRoute && soloRoute.line) map.removeLayer(soloRoute.line);
   setBuildMode(true);
   document.getElementById('buildHint').textContent = 'Редактирование: существующие точки сохранены («Отменить точку» убирает последнюю). «Готово» — перестроить.';
@@ -380,6 +402,7 @@ async function poll() {
         soloRoute.line = L.polyline(srv.route.pts, {color:'#0d3d78', weight:5, opacity:.9}).addTo(map);
         routeFixed = true;
         setBuildMode(false);
+        drawFixedMarkers();  // waypoint dots on the restored route
       }
       trackLine.setLatLngs(state.track.map(t=>[t[0],t[1]]));
       lastSync = Date.now(); lastPollFail = 0;
