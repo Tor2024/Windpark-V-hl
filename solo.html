@@ -109,7 +109,6 @@
     <button class="bbtn" id="btnAddPt">+ Точка</button>
     <button class="bbtn" id="btnUndoPt">Отменить точку</button>
     <button class="bbtn" id="btnRouteDone">Готово</button>
-    <button class="bbtn" id="btnRouteEdit">✏ Маршрут</button>
   </div>
   <div id="buildHint">Нажмите «+ Точка», затем коснитесь карты в местах поворотов/перекрёстков — линия построится по дорогам.</div>
 </div>
@@ -119,6 +118,7 @@
     <button class="bigbtn" id="btnRemove"><span id="counter">0</span> ✂ СНЯТ ЗНАК</button>
     <button class="bigbtn" id="btnInstall"><span id="installCounter">✅ 0</span> ✅ УСТАНОВЛЕН</button>
     <button class="bigbtn" id="btnUndo">↩ ОТМЕНА</button>
+    <button class="bigbtn" id="btnRouteEdit" style="background:#f9a825;color:#263238;display:none">✏ Маршрут</button>
   </div>
   <div id="barHint">Снимайте знаки по маршруту; после прохода негабарита вернитесь и установите их обратно</div>
 </div>
@@ -251,7 +251,7 @@ function setBuildMode(on) {
   buildMode = on;
   buildBar.style.display = on ? 'block' : 'none';
   actBar.style.display = (!on && sessionId) ? 'block' : 'none';
-  document.getElementById('btnRouteEdit').style.display = routeFixed ? 'inline-block' : 'none';
+  document.getElementById('btnRouteEdit').style.display = (!on && routeFixed) ? 'inline-block' : 'none';
   document.getElementById('btnRouteDone').style.display = routeFixed ? 'none' : 'inline-block';
   document.getElementById('btnAddPt').style.display = routeFixed ? 'none' : 'inline-block';
   document.getElementById('btnUndoPt').style.display = routeFixed ? 'none' : 'inline-block';
