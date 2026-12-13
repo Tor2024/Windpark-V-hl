@@ -430,13 +430,14 @@ document.getElementById('btnUndoPt').addEventListener('click', () => {
 });
 document.getElementById('btnRouteDone').addEventListener('click', finalizeRoute);
 document.getElementById('btnRouteEdit').addEventListener('click', () => {
+  const oldLine = soloRoute && soloRoute.line;  // capture BEFORE nulling (condition was always false after soloRoute = null — blue line never removed)
   routeFixed = false; soloRoute = null;
   fixedMarkers.clearLayers();  // edit markers take over
-  if (soloRoute && soloRoute.line) map.removeLayer(soloRoute.line);
+  if (oldLine) map.removeLayer(oldLine);
   setBuildMode(true);
   document.getElementById('buildHint').textContent = 'Редактирование: существующие точки сохранены («Отменить точку» убирает последнюю). «Готово» — перестроить.';
   // note: previous route waypoints restored into editor
-  waypoints = (soloRoute && soloRoute.waypoints) ? soloRoute.waypoints.slice() : waypoints;
+  // waypoints array survives finalizeRoute (never cleared), so current waypoints are already correct
   redrawEdit();
 });
 // restore waypoints into editor when re-opening (before finalizeRoute cleared them)
